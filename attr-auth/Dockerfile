@@ -60,5 +60,7 @@ RUN python3 -m pip install cryptography
 
 COPY pki_helpers.py /home/attr-auth/pki_helpers.py
 COPY keygen.py /home/attr-auth/keygen.py
+COPY server.py /home/attr-auth/server.py
 
-CMD [ "python3.7", "keygen.py" ]
+WORKDIR /home/attr-auth
+RUN python3 keygen.py
