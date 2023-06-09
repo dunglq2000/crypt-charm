@@ -55,12 +55,26 @@ RUN curl https://sh.rustup.rs -sSf | bash -s -- -y
 RUN echo 'source $HOME/.cargo/env' >> $HOME/.bashrc
 
 RUN python3 -m pip install --upgrade pip
-
 RUN python3 -m pip install cryptography
 
-COPY pki_helpers.py /home/attr-auth/pki_helpers.py
-COPY keygen.py /home/attr-auth/keygen.py
-COPY server.py /home/attr-auth/server.py
+#COPY pki_helpers.py /home/attr-auth/pki_helpers.py
+#COPY keygen.py /home/attr-auth/keygen.py
+#COPY server.py /home/attr-auth/server.py
+#COPY getcert.py /home/attr-auth/getcert.py
+
+#CMD ["python3", "/home/attr-auth/keygen.py"]
+
+#CMD ["socat", "-u", "FILE:\"/home/attr-auth/server-csr.pem\"", \
+#        "TCP-LISTEN:1338,reuseaddr,fork"]
 
 WORKDIR /home/attr-auth
+COPY pki_helpers.py pki_helpers.py
+COPY keygen.py keygen.py
+COPY server.py server.py
+COPY getcert.py getcert.py
+COPY abe_key_aa.py abe_key_aa.py
+
 RUN python3 keygen.py
+#RUN python3 abe_key_aa.py
+
+CMD socat EXEC:"cat server-csr.pem",stderr TCP-LISTEN:1339,fork,reuseaddr

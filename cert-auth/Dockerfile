@@ -58,9 +58,30 @@ RUN python3 -m pip install --upgrade pip
 
 RUN python3 -m pip install cryptography
 
-COPY pki_helpers.py /home/attr-auth/pki_helpers.py
-COPY certgen.py /home/attr-auth/certgen.py
-COPY server.py /home/attr-auth/server.py
+WORKDIR /home/cert-auth
+#COPY pki_helpers.py /home/cert-auth/pki_helpers.py
+#COPY certgen.py /home/cert-auth/certgen.py
+#COPY server.py /home/cert-auth/server.py
+#COPY signing_csr.py /home/cert-auth/signing_csr.py
+#COPY sign_csr.sh /home/cert-auth/sign_csr.sh
 
-WORKDIR /home/attr-auth
+#RUN chmod +x /home/cert-auth/sign_csr.sh
+#CMD ["python3", "/home/cert-auth/certgen.py"]
+
+COPY pki_helpers.py pki_helpers.py
+COPY certgen.py certgen.py
+COPY server.py server.py
+COPY signing_csr.py signing_csr.py
+COPY sign_server.sh sign_server.sh
+COPY sign_user.sh sign_user.sh
+COPY multisocat.py multisocat.py
+COPY abe_key_ca.py abe_key_ca.py
+
+RUN chmod +x sign_server.sh
+RUN chmod +x sign_user.sh
+
 RUN python3 certgen.py
+RUN python3 abe_key_ca.py
+
+CMD python3 multisocat.py
+        

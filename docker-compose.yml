@@ -1,0 +1,14 @@
+version: '2'
+
+services:
+  attr-auth:
+    build: attr-auth
+
+  cert-auth:
+    build: cert-auth
+
+  duser:
+    build: duser
+
+  cloud:
+    build: cloud
