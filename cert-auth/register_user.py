@@ -339,8 +339,6 @@ if __name__ == '__main__':
         
         GMK = {'a': groupObj.deserialize(jsGMK['a'].encode()),
                'b': groupObj.deserialize(jsGMK['b'].encode())}
-        
-        # print(GPP, GMK)
 
         # receive certificate request signing (CSR)
         certificate = []
@@ -374,22 +372,22 @@ if __name__ == '__main__':
                 f.write(certificate)
             f.close()
 
-        if not os.path.isfile(f"/home/user-{uid}/user-publickey-{uid}.json"):                
+        if not os.path.isfile(f"/home/user-{uid}/user-publickeyabe-{uid}.json"):                
             user_PU['uPK'] = {
             'pk': groupObj.serialize(uPK['pk']).decode(),
             'sk': groupObj.serialize(uPK['sk']).decode()
         }
             #print ("user_PU: ", user_PU)
-            with open (f"/home/user-{uid}/user-publickey-{uid}.json", "w") as f:
+            with open (f"/home/user-{uid}/user-publickeyabe-{uid}.json", "w") as f:
                 json.dump(user_PU, f)
             f.close()
             
-        if not os.path.isfile(f"/home/user-{uid}/user-privatekey-{uid}.json"):
+        if not os.path.isfile(f"/home/user-{uid}/user-privatekeyabe-{uid}.json"):
             #print ("uSK: ", uSK)
             user_PR['uSK'] = (groupObj.serialize(uSK[0]).decode(),
                         groupObj.serialize(uSK[1]).decode()
             )
-            with open (f"/home/user-{uid}/user-privatekey-{uid}.json", "w") as f:
+            with open (f"/home/user-{uid}/user-privatekeyabe-{uid}.json", "w") as f:
                 json.dump(user_PR, f)
             f.close()
 
@@ -411,10 +409,20 @@ if __name__ == '__main__':
         )
 
         sign_csr(csr, ca_public_key, ca_private_key, f"/home/user-{uid}/user-public-key-{uid}.pem")
+
+        # Send global parameters
+        print(GPP)
+
+        # Send certificate
         with open(f"/home/user-{uid}/user-public-key-{uid}.pem", "r") as f:
             lines = [line.strip() for line in f.readlines()]
             for line in lines:
                 print(line)
+        f.close()
+
+        # Send user private key
+        with open(f"/home/user-{uid}/user-privatekeyabe-{uid}.json") as f:
+            print(f.read())
         f.close()
 
         # gui cho user uid va uSK, + cert

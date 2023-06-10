@@ -80,6 +80,7 @@ COPY sign_user.sh sign_user.sh
 # MAABE
 COPY generate_global_key.py generate_global_key.py
 COPY register_user.py register_user.py
+COPY register_aa.py register_aa.py
 
 # COPY server.py server.py
 
@@ -88,8 +89,6 @@ COPY multisocat.py multisocat.py
 
 RUN chmod +x sign_server.sh
 RUN chmod +x sign_user.sh
-
-RUN chmod +x register_user.py
 
 RUN python3 generate_certificate.py
 RUN python3 generate_global_key.py

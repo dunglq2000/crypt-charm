@@ -8,16 +8,9 @@ processes = []
 processes.append(subprocess.Popen([
     "socat",
     "TCP-LISTEN:1337,reuseaddr,fork",
-    "EXEC:\"./sign_server.sh\""
+    "EXEC:\"python3 /home/cert-auth/register_aa.py\",stderr"
 ]))
 
-'''
-processes.append(subprocess.Popen([
-    "socat",
-    "TCP-LISTEN:1338,reuseaddr,fork",
-    "EXEC:\"./sign_user.sh\""
-]))
-'''
 
 processes.append(subprocess.Popen([
     "socat",

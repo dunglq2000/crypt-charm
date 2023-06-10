@@ -16,20 +16,42 @@ with open("user-csr.pem", "rb") as f:
 uid = s.recvline().strip().decode().split(' ')[1]
 print(uid)
 
-public_key = []
+keys = []
 while True:
     try:
         line = s.recvline().strip().decode()
     except EOFError:
         break
-    public_key.append(line)
+    keys.append(line)
+
+GPP = keys[0]
+
+public_key = []
+
+i = 1
+
+while "END CERTIFICATE" not in keys[i]:
+    public_key.append(keys[i])
+    i += 1
+
+public_key.append(keys[i])
+
+abe_private_key = keys[i+1]
 
 with open("uid", "w") as f:
     f.write(uid)
 f.close()
 
-with open(f"user-publick-key-{uid}.pem", "w") as f:
+with open(f"global-params.json", "w") as f:
+    f.write(GPP)
+f.close()
+
+with open(f"user-public-key-{uid}.pem", "w") as f:
     f.write("\n".join(public_key) + "\n")
 f.close()
 
-# s.close()
+with open(f"user-privatekeyabe-{uid}.json", "w") as f:
+    f.write(abe_private_key)
+f.close()
+
+s.close()
