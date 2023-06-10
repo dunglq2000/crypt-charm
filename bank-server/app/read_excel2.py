@@ -1,7 +1,7 @@
 import pandas as pd
 import pyodbc
 from sqlalchemy import create_engine
-import urllib
+
 
 df = pd.read_excel("demo_db2.xlsx", sheet_name="TransactionLog")
 db_url = ('DRIVER={ODBC Driver 17 for SQL Server};SERVER=DESKTOP-5ERQGCE;DATABASE=crypto_db;Trusted_Connection=yes')
