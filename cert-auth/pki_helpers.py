@@ -24,6 +24,7 @@ def generate_private_key(filename: str, passphrase: str):
                 encryption_algorithm=algorithm,
             )
         )
+    keyfile.close()
 
     return private_key
 
@@ -68,6 +69,7 @@ def generate_public_key(private_key, filename, **kwargs):
 
     with open(filename, "wb") as certfile:
         certfile.write(public_key.public_bytes(serialization.Encoding.PEM))
+    certfile.close()
 
     return public_key
 
@@ -101,6 +103,7 @@ def generate_csr(private_key, filename, **kwargs):
 
     with open(filename, "wb") as csrfile:
         csrfile.write(csr.public_bytes(serialization.Encoding.PEM))
+    csrfile.close()
 
     return csr
 
@@ -130,3 +133,4 @@ def sign_csr(csr, ca_public_key, ca_private_key, new_filename):
 
     with open(new_filename, "wb") as keyfile:
         keyfile.write(public_key.public_bytes(serialization.Encoding.PEM))
+    keyfile.close()

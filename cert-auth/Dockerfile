@@ -68,20 +68,31 @@ WORKDIR /home/cert-auth
 #RUN chmod +x /home/cert-auth/sign_csr.sh
 #CMD ["python3", "/home/cert-auth/certgen.py"]
 
+# General purpose
 COPY pki_helpers.py pki_helpers.py
-COPY certgen.py certgen.py
-COPY server.py server.py
-COPY signing_csr.py signing_csr.py
+
+# Certificate
+COPY generate_certificate.py generate_certificate.py
+COPY sign_csr.py sign_csr.py
 COPY sign_server.sh sign_server.sh
 COPY sign_user.sh sign_user.sh
+
+# MAABE
+COPY generate_global_key.py generate_global_key.py
+COPY register_user.py register_user.py
+
+# COPY server.py server.py
+
 COPY multisocat.py multisocat.py
-COPY abe_key_ca.py abe_key_ca.py
+# COPY abe_key_ca_aa.py abe_key_ca_aa.py
 
 RUN chmod +x sign_server.sh
 RUN chmod +x sign_user.sh
 
-RUN python3 certgen.py
-RUN python3 abe_key_ca.py
+RUN chmod +x register_user.py
+
+RUN python3 generate_certificate.py
+RUN python3 generate_global_key.py
 
 CMD python3 multisocat.py
         
