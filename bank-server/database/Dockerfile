@@ -7,4 +7,4 @@ ENV MYSQL_DATABASE crypto_db
 #ENV MYSQL_ROOT_PASSWORD Pa$$w0rd
 
 # Initial db scripts
-COPY ./init-scripts /docker-entrypoint-initdb.d/
+COPY db__.sql /docker-entrypoint-initdb.d/db__.sql
