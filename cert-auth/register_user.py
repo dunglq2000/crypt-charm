@@ -297,6 +297,7 @@ if __name__ == '__main__':
     from cryptography.hazmat.backends import default_backend
     from cryptography.hazmat.primitives import serialization
     from pki_helpers import sign_csr
+    from pwn import remote, context
 
     #import pickle
 
@@ -420,10 +421,21 @@ if __name__ == '__main__':
                 print(line)
         f.close()
 
-        # Send user private key
+        # Send to user private key
         with open(f"/home/user-{uid}/user-privatekeyabe-{uid}.json") as f:
             print(f.read())
         f.close()
+
+        # Send to AA public key
+        # context.log_level = 'Debug'
+        rr = remote("attr-auth", 1339)
+        
+        rr.sendlineafter(b"uid: ", uid.encode())
+
+        with open(f"/home/user-{uid}/user-publickeyabe-{uid}.json", "rb") as f:
+            rr.sendlineafter(b"user-publickeyabe: ", f.read())
+        f.close()
+        rr.close()
 
         # gui cho user uid va uSK, + cert
 

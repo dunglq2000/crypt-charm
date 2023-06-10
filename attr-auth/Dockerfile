@@ -70,12 +70,13 @@ RUN python3 -m pip install cryptography pwntools
 WORKDIR /home/attr-auth
 COPY pki_helpers.py pki_helpers.py
 COPY generate_key.py generate_key.py
-COPY server.py server.py
-COPY getcert.py getcert.py
+#COPY server.py server.py
+#COPY getcert.py getcert.py
 #COPY abe_key_aa.py abe_key_aa.py
 COPY register_aa.py register_aa.py
+COPY receive_user_abekey.py receive_user_abekey.py
 
 RUN python3 generate_key.py
 #RUN python3 abe_key_aa.py
 
-CMD socat EXEC:"cat aa-csr.pem",stderr TCP-LISTEN:1339,fork,reuseaddr
+CMD socat EXEC:"python3 receive_user_abekey.py",stderr TCP-LISTEN:1339,fork,reuseaddr

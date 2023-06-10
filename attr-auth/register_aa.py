@@ -3,8 +3,6 @@ from pwn import remote, context
 
 context.log_level = 'Debug'
 
-#s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-#s.connect(("cert-auth", 1338))
 s = remote("cert-auth", 1337)
 
 with open("aa-csr.pem", "rb") as f:

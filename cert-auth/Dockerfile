@@ -56,7 +56,7 @@ RUN echo 'source $HOME/.cargo/env' >> $HOME/.bashrc
 
 RUN python3 -m pip install --upgrade pip
 
-RUN python3 -m pip install cryptography
+RUN python3 -m pip install cryptography pwntools
 
 WORKDIR /home/cert-auth
 #COPY pki_helpers.py /home/cert-auth/pki_helpers.py
