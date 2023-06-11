@@ -18,6 +18,7 @@ FROM mcr.microsoft.com/mssql/server:2019-latest
 #CMD /bin/bash ./entrypoint.sh
 
 # Initial db scripts
+<<<<<<< HEAD
 #COPY db_.sql /docker-entrypoint-initdb.d/db_.sql
 USER root
 
@@ -33,3 +34,6 @@ RUN chmod +x /usr/config/entrypoint.sh
 RUN chmod +x /usr/config/configure-db.sh
 
 ENTRYPOINT ["./entrypoint.sh"]
+=======
+COPY db_.sql /docker-entrypoint-initdb.d/db_.sql
+>>>>>>> hnuynnhi
