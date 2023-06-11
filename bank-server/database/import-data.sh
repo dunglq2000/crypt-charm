@@ -2,7 +2,7 @@
 #do this in a loop because the timing for when the SQL instance is ready is indeterminate
 for i in {1..50};
 do
-    /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P Pa55w0rd -d master -i db__.sql
+    /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P Pa55w0rd -d master -i db_.sql
     if [ $? -eq 0 ]
     then
         echo "setup.sql completed"

@@ -18,4 +18,4 @@ USER mssql
 CMD /bin/bash ./entrypoint.sh
 
 # Initial db scripts
-#COPY db__.sql /docker-entrypoint-initdb.d/db__.sql
+#COPY db_.sql /docker-entrypoint-initdb.d/db_.sql
