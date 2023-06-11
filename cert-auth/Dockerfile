@@ -74,8 +74,6 @@ COPY pki_helpers.py pki_helpers.py
 # Certificate
 COPY generate_certificate.py generate_certificate.py
 COPY sign_csr.py sign_csr.py
-COPY sign_server.sh sign_server.sh
-COPY sign_user.sh sign_user.sh
 
 # MAABE
 COPY generate_global_key.py generate_global_key.py
