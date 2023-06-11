@@ -6,8 +6,10 @@ if __name__ == '__main__':
 
  
 
-    jslog = input()
-    now = datetime.datetime.now()    
+    b_log = input()
+    now = datetime.datetime.now() 
+    log_text = b_log.decode()
+    jslog = json.loads(log_text)   
     
 
     

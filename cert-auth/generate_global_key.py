@@ -291,6 +291,8 @@ if __name__ == '__main__':
     import json
     import os
     import uuid
+    from pwn import remote, context
+
     #import pickle
 
     groupObj = PairingGroup('SS512')
@@ -312,6 +314,21 @@ if __name__ == '__main__':
     with open("global-master.json", "w") as f:
         json.dump(jsGMK, f)
     f.close()
+
+    #send log 
+    jsLog = {}
+    jsLog = {'id': 'cert-auth', 'log': 'Set up phase completed' }
+    strLog = jsLog.dumps(jsLog)
+    #print (strLog.encode('utf-8'))
+   
+    
+    s = remote("log_node", 1335)
+    s.sendlineafter(strLog.encode('utf-8'))
+
+
+
+
+
 
 
 

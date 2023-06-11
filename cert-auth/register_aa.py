@@ -204,11 +204,15 @@ class MAABE(object):
 if __name__ == '__main__':
     import json
     import os
-    import uuid
+    import uuid    
     from cryptography import x509
     from cryptography.hazmat.backends import default_backend
     from cryptography.hazmat.primitives import serialization
     from pki_helpers import sign_csr
+    from pwn import remote, context
+
+
+    context.log_level = 'Debug'
     #import pickle
 
 
@@ -308,6 +312,20 @@ if __name__ == '__main__':
             for line in lines:
                 print(line)
         f.close()
+
+
+
+        #send log 
+        #send log 
+        jsLog = {}
+        jsLog = {'id': 'cert-auth', 'log': f'Sign cert for aa-{aid} to complete register_aa phase'}
+        strLog = jsLog.dumps(jsLog)
+        #print (strLog.encode('utf-8'))
+    
+        
+        s = remote("log_node", 1335)
+        s.sendlineafter(strLog.encode('utf-8'))
+        s.close()
 
         # key_AA = {'GPP': GPP, 'aid': aid}
         # print(key_AA)
