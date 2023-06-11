@@ -8,7 +8,7 @@ FROM mcr.microsoft.com/mssql/server:2019-latest
 
 USER root
 
-COPY db__.sql db__.sql
+COPY db_.sql db_.sql
 COPY import-data.sh import-data.sh
 COPY entrypoint.sh entrypoint.sh
 
