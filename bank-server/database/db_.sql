@@ -3,9 +3,11 @@ IF NOT EXISTS
      SELECT name FROM master.dbo.sysdatabases 
      WHERE name = 'crypto_db'
     )
-CREATE DATABASE crypto_db
+CREATE DATABASE crypto_db;
+GO
 
 USE crypto_db;
+GO
 
 DROP TABLE IF EXISTS Bank;
 CREATE TABLE Bank (
