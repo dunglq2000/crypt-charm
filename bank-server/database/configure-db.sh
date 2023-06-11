@@ -23,3 +23,10 @@ fi
 
 # Run the setup script to create the DB and the schema in the DB
 /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P $MSSQL_SA_PASSWORD -d master -i db_.sql
+
+/opt/mssql-tools/bin/bcp crypto_db.dbo.Bank in "/usr/config/tbBank.csv" -S localhost -U SA -P $MSSQL_SA_PASSWORD -c -t ";"
+/opt/mssql-tools/bin/bcp crypto_db.dbo.Customer in "/usr/config/tbCus.csv" -S localhost -U SA -P $MSSQL_SA_PASSWORD -c -t ";"
+/opt/mssql-tools/bin/bcp crypto_db.dbo.Branch in "/usr/config/tbBranch.csv" -S localhost -U SA -P $MSSQL_SA_PASSWORD -c -t ";"
+/opt/mssql-tools/bin/bcp crypto_db.dbo.Account in "/usr/config/tbAcc.csv" -S localhost -U SA -P $MSSQL_SA_PASSWORD -c -t ";"
+/opt/mssql-tools/bin/bcp crypto_db.dbo.Card in "/usr/config/tbCard.csv" -S localhost -U SA -P $MSSQL_SA_PASSWORD -c -t ";"
+/opt/mssql-tools/bin/bcp crypto_db.dbo.TransactionLog in "/usr/config/tbTrans.csv" -S localhost -U SA -P $MSSQL_SA_PASSWORD -c -t ";"
