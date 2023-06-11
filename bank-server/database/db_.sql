@@ -102,9 +102,9 @@ ALTER TABLE TransactionLog ADD CONSTRAINT FK_Trans_Card_Card FOREIGN KEY (CARDID
 ALTER TABLE TransactionLog ADD CONSTRAINT FK_Trans_Card_Acc FOREIGN KEY (RECV_ACC) REFERENCES Account (ACCID);
 ALTER TABLE TransactionLog ADD CONSTRAINT FK_Trans_Bank FOREIGN KEY (RECV_BANK) REFERENCES Bank (BANKID);
 
-select * from Bank;
-select * from Customer;
-select * from Branch;
-select * from Account;
-select * from Card;
-select * from TransactionLog;
+--select * from Bank;
+--select * from Customer;
+--select * from Branch;
+--select * from Account;
+--select * from Card;
+--select * from TransactionLog;
