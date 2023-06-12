@@ -440,10 +440,10 @@ if __name__ == '__main__':
         #send log 
         jsLog = {}
         jsLog = {'id': 'cert-auth', 'log': f'Sign cert for user-{uid}. Complete register_user phase'}
-        strLog = jsLog.dumps(jsLog)
+        strLog = json.dumps(jsLog)
         
         s = remote("log_node", 1335)
-        s.sendlineafter(strLog.encode('utf-8'))
+        s.sendline(strLog.encode('utf-8'))
         s.close()
 
         # gui cho user uid va uSK, + cert

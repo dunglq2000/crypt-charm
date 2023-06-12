@@ -29,4 +29,4 @@ fi
 /opt/mssql-tools/bin/bcp crypto_db.dbo.Branch in "/usr/config/tbBranch.csv" -S localhost -U SA -P $MSSQL_SA_PASSWORD -c -t ";" -F2
 /opt/mssql-tools/bin/bcp crypto_db.dbo.Account in "/usr/config/tbAcc.csv" -S localhost -U SA -P $MSSQL_SA_PASSWORD -c -t ";" -F2
 /opt/mssql-tools/bin/bcp crypto_db.dbo.Card in "/usr/config/tbCard.csv" -S localhost -U SA -P $MSSQL_SA_PASSWORD -c -t ";" -F2
-/opt/mssql-tools/bin/bcp crypto_db.dbo.TransactionLog in "/usr/config/tbTrans_(3).csv" -S localhost -U SA -P $MSSQL_SA_PASSWORD -c -t ";"
+/opt/mssql-tools/bin/bcp crypto_db.dbo.TransactionLog in "/usr/config/tbTrans.csv" -S localhost -U SA -P $MSSQL_SA_PASSWORD -c -t ";"

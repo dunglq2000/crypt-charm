@@ -316,14 +316,13 @@ if __name__ == '__main__':
     f.close()
 
     #send log 
-    jsLog = {}
-    jsLog = {'id': 'cert-auth', 'log': 'Set up phase completed' }
-    strLog = jsLog.dumps(jsLog)
+    #jsLog = {}
+    #jsLog = {'id': 'cert-auth', 'log': 'Set up phase completed' }
+    #strLog = json.dumps(jsLog)
     #print (strLog.encode('utf-8'))
-   
     
-    s = remote("log_node", 1335)
-    s.sendlineafter(strLog.encode('utf-8'))
+    #s = remote("log_node", 1335)
+    #s.sendlineafter(strLog.encode('utf-8'))
 
 
 

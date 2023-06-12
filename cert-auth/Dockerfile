@@ -85,9 +85,6 @@ COPY register_aa.py register_aa.py
 COPY multisocat.py multisocat.py
 # COPY abe_key_ca_aa.py abe_key_ca_aa.py
 
-RUN chmod +x sign_server.sh
-RUN chmod +x sign_user.sh
-
 RUN python3 generate_certificate.py
 RUN python3 generate_global_key.py
 

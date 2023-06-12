@@ -48,6 +48,5 @@ WORKDIR /home/log_node
 COPY savelog.py savelog.py
 COPY multisocat.py multisocat.py
 
-
 CMD python3 multisocat.py
 

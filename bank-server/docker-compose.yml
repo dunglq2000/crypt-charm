@@ -31,9 +31,6 @@ services:
 
   app:
     build: app
-    depends_on: [database]
-    links:
-      - database
     stdin_open: true
     tty: true
 

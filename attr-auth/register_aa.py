@@ -9,7 +9,7 @@ jsLog = {}
 jsLog = {'id': 'aa-new', 'log': 'register to ca to request aid and cert'}
 strLog = jsLog.dumps(jsLog)
 s_log = remote("log_node", 1335)
-s_log.sendlineafter(strLog.encode('utf-8'))
+s_log.sendline(strLog.encode('utf-8'))
 s_log.close()
 
 #register_aa
