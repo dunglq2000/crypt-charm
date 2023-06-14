@@ -7,6 +7,7 @@ processes = []
 
 processes.append(subprocess.Popen([
     "socat",
+    #"-dddd",
     "TCP-LISTEN:1339,reuseaddr,fork",
     "EXEC:\"python3 /home/attr-auth/receive_user_abekey.py\",stderr"
 ]))

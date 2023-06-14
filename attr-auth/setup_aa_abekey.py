@@ -318,7 +318,8 @@ def Deserialize_user_info(jsUser):
     user['attributes'] = jsUser['attributes'] #jsUser ['attributes']
     print ("user_info: ",user)
     return user
-    
+
+
 def Deserialize_user_CA():
     user_pub_CA = {}
     jsUP = {}
@@ -337,11 +338,14 @@ def Deserialize_user_CA():
         
     return user_pub_CA
 
+
 if __name__ == "__main__":
     import json
     import os
     import pickle
     import uuid
+    from pwn import remote
+
     debug = False
     #set up generate key for all
     groupObj = PairingGroup('SS512')
@@ -369,8 +373,6 @@ if __name__ == "__main__":
         GPP['H'] = H
         
         SKa, PKa, authAttrs = maabe.setupAuthority(GPP, authority, authorityAttributes, authorities)
-        
-        print(authAttrs)
 
         if not os.path.isfile("aa-publickeyabe.json"): #gửi qua cho owner cho nó chạy hàm encrypt
             #print("hello:")
@@ -409,5 +411,15 @@ if __name__ == "__main__":
             with open("aa-privatekeyabe.json", "w") as f:
                 json.dump(jsUSK, f)
             f.close()
+
+    jsLog = {
+        'id': 'attr-auth',
+        'log': 'Setup attribute authority ABE keys'
+    }
+    strLog = json.dumps(jsLog)
+
+    s = remote("log_node", 1335)
+    s.sendline(strLog.encode('utf-8'))
+    s.close()
 
         

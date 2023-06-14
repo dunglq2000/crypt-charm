@@ -5,16 +5,12 @@ context.log_level = 'Debug'
 
 
 #send log
-'''
-jsLog = {}
-jsLog = {'id': 'aa-new', 'log': 'register to CA to request aid and cert.'}
-strLog = json.dumps(jsLog)
-jsLog = {'id': 'aa-new', 'log': 'register to ca to request aid and cert'}
+jsLog = {'id': 'aa-new', 'log': 'register to CA to request aid and cert'}
 strLog = json.dumps(jsLog)
 s_log = remote("log_node", 1335)
 s_log.sendline(strLog.encode('utf-8'))
 s_log.close()
-'''
+
 
 #register_aa
 s = remote("cert-auth", 1337)

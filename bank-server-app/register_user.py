@@ -5,6 +5,13 @@ import json
 
 context.log_level = 'Debug'
 
+
+jsLog = {'id': 'bank server', 'log': 'register to CA to request uid and cert.'}
+strLog = json.dumps(jsLog)
+s_log = remote("log_node", 1335)
+s_log.sendline(strLog.encode('utf-8'))
+s_log.close()
+
 #s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 #s.connect(("cert-auth", 1338))
 s = remote("cert-auth", 1338)
@@ -73,3 +80,4 @@ if not os.path.isfile (f"user-info-{uid}.json"):   #file nay gui toi AA
     f.close()
 
 s.close()
+

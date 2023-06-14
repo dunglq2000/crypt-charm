@@ -318,18 +318,15 @@ if __name__ == '__main__':
             for line in lines:
                 print(line)
         f.close()
-
-
-
        
         #send log 
         jsLog = {}
         jsLog = {'id': 'cert-auth', 'log': f'Sign certificate for aa-{aid}. Complete register_aa phase.'}
         strLog = json.dumps(jsLog)
         
-        #s = remote("log_node", 1335)
-        #s.sendline(strLog.encode('utf-8'))
-        #s.close()
+        s = remote("log_node", 1335)
+        s.sendline(strLog.encode('utf-8'))
+        s.close()
 
         # key_AA = {'GPP': GPP, 'aid': aid}
         # print(key_AA)

@@ -323,6 +323,7 @@ if __name__ == '__main__':
     
     s = remote("log_node", 1335)
     s.sendline(strLog.encode('utf-8'))
+    s.close()
 
 
 

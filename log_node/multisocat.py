@@ -7,7 +7,7 @@ processes = []
 
 processes.append(subprocess.Popen([
     "socat",
-    "-dddd",
+    #"-dddd",
     "TCP-LISTEN:1335,reuseaddr,fork",
     "EXEC:\"python3 /home/log_node/savelog.py\",stderr"
 ]))

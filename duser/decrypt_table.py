@@ -25,7 +25,6 @@ from charm.toolbox.pairinggroup import PairingGroup,ZR,G1,GT,pair
 from charm.toolbox.secretutil import SecretUtil
 from charm.toolbox.ABEncMultiAuth import ABEncMultiAuth
 
-
 class MAABE(object):
     def __init__(self, groupObj):
         self.util = SecretUtil(groupObj, verbose=False)  #Create Secret Sharing Scheme
@@ -272,13 +271,14 @@ def Deserialize_User_Skey_CA(jsU):
     return user_PR # bổ sung thêm Ucert
 
 
-def Deserialize_User_Skey_AA(authorityAttributes):
-    uSK_aa = {'K': '1:IlffrUwrFZpem2Rchizi1A/mkkMiR4Fup0/lQSUxhizWGXtwsIh4Edw+9wMd13dVfl0voY3ABi1UwQUXF0N+PAA=', 'KS': '1:fDLoHehzxz6md6A5YqorhnGEOK+ZhkqBvYC6Tn0MGUu/yiLOfL3mA+xGHbfQuHS+ClbCNjFXGI8zZTbZUypBegA=', 'AK': {'HEAD-DIRECTOR': '1:pFzQmuTASQmmPDoeRIzKM/sbb1ZvXkipDUjtPgUq5PIEmWC4f/z7lZndjbnYzteflS9JDFqncD2KfJTMHpW79wE=', 'DIVISIONAL MANAGEMENT': '1:bwdONBATOnfowYL6mgbASz4Mv77cuSWR3hINUt3fKnZuzPwgY6wWGUkZOnjYKopK6ZBw/bYsJO1+HSoOnrBLpgE=', 'CEO': '1:orULTZLew50wBIBneUQEDYG2eljrwxxbti5kgq4fFSbCDX3kg87Imm7IcW+T/EEoc+w9rxKTM9rdq9hDa8S3mAA=', 'CTO': '1:bSNRzdxnYFeJpKWGaPTHjj6AbuIa9Acdd5Z1OMT6rDMfMYtelGbNjMJGaWb2FxF15XcfM663fjsZ7NZK5fdACQE=', 'CIO': '1:ByXfnYrDqX88wOM8s5B4dZUGo5dFU2yHdTu6L7oW8OxLbVchhvwM+w2ufz+I2HXPYKXLznMlELrdVFMWksJO6wA=', 'Branch Manager': '1:ab+rLo2d63DCnJ11NsaKt6DsXrXqrs5yhx5HxaT95dOqA8WuiHeortftwcAFidHT7Sr+hU0VyMsBIacc+CRF+gA=', 'Assistant of BM': '1:chovd/WyKW5XKPkwUQVRbZKpXEeWSL/1dZrzCSFAFkeFcsPLETMyg1Bq79pPGimbTBMvBKW/KMQoT0A3WOzTJQE=', 'Customer Service': '1:LocZ8lSIVWwFl/owtdBKEz2lhVpuQjOkdU3uAyRRiQlqNO5PCdaXBKBuaXgGh2B0gPG25kXcpEpU7+v+AZlQmQA=', 'Relationship Management': '1:DiP+al/FljV3Y0+PuMA6ipy29FOznGq10wneQJ41XXD/u5lfeol8kodFRQz+6RbqiDwb4qSmn0FNzrsnPUoOqwA=', 'Consultant': '1:pBvptNzEcp21Apce+YH1ZZiwfcz7YoY+abI0GQqkOcBudeEQjZtElkaA6wsFrPQdj1+Tcm9GpJD5mDsrLARaUwA=', 'central': '1:OjI67WgjsZ9dG0pr8K9L6aSy6yTHMxv4L6BdjmYlM06yNZGx4jtdgvUyMJk5DrOJeMj5GIUw1Hu+OdaJLIxywwA=', 'prov1': '1:UfijFOxDNbh+INf8IrgDdwEsYeyamoq+ZQUjRHfyJTBOEwds9o86EygnV4W6gnkAgPAhRb4RSPsUyZDD6+4CQQA=', 'prov2': '1:GjzRJRWiWw/FT7NJd8RtmA2hU6b/loTgcL9Vqw1vbmKABgyUbg7OojHMJ6PhnAfhhSb8MPMYvRp0Uk4OgQ5L5gA=', 'prov3': '1:n3/bt65FeH7YRKWax35ZzeOOaEM1L1r57YHrzk96QXmd9xPkJN1cIVIdJbCu/slV7YtAb5jsNNuWupvm6vQP3gE=', 'prov4': '1:n5YUFudGFZyw5FjOT/UtYS+jwk8pw+WKjVOsDDvjH1XWrzfJQePjMKL/y/lR2wY5fmytatVgg6jM+l9h6CDEkgE=', 'prov5': '1:gzBwDVCEkarKo2Q29S1P7kC9+GGJ5bs3mNfe/6loT/MOGcyCI0zM6Wp4Yx9QDHdCqMMO3BqfSKTibDEaIuAaQQA='}}
+def Deserialize_User_Skey_AA(uSK_aa):
+    authorityAttributes = ['HEAD-DIRECTOR', 'DIVISIONAL MANAGEMENT', 'CEO', 'CTO', 'CIO', 'BRANCH MANANGER', 'ASSISTANT OF BM', 'CUSTOMER SERVICE', 'RELATIONSHIP MANAGEMENT', 'CONSULTANT', 'CENTRAL', 'PROV1', 'PROV2', 'PROV3', 'PROV4', 'PROV5']
+    # uSK_aa = {'K': '1:IlffrUwrFZpem2Rchizi1A/mkkMiR4Fup0/lQSUxhizWGXtwsIh4Edw+9wMd13dVfl0voY3ABi1UwQUXF0N+PAA=', 'KS': '1:fDLoHehzxz6md6A5YqorhnGEOK+ZhkqBvYC6Tn0MGUu/yiLOfL3mA+xGHbfQuHS+ClbCNjFXGI8zZTbZUypBegA=', 'AK': {'HEAD-DIRECTOR': '1:pFzQmuTASQmmPDoeRIzKM/sbb1ZvXkipDUjtPgUq5PIEmWC4f/z7lZndjbnYzteflS9JDFqncD2KfJTMHpW79wE=', 'DIVISIONAL MANAGEMENT': '1:bwdONBATOnfowYL6mgbASz4Mv77cuSWR3hINUt3fKnZuzPwgY6wWGUkZOnjYKopK6ZBw/bYsJO1+HSoOnrBLpgE=', 'CEO': '1:orULTZLew50wBIBneUQEDYG2eljrwxxbti5kgq4fFSbCDX3kg87Imm7IcW+T/EEoc+w9rxKTM9rdq9hDa8S3mAA=', 'CTO': '1:bSNRzdxnYFeJpKWGaPTHjj6AbuIa9Acdd5Z1OMT6rDMfMYtelGbNjMJGaWb2FxF15XcfM663fjsZ7NZK5fdACQE=', 'CIO': '1:ByXfnYrDqX88wOM8s5B4dZUGo5dFU2yHdTu6L7oW8OxLbVchhvwM+w2ufz+I2HXPYKXLznMlELrdVFMWksJO6wA=', 'Branch Manager': '1:ab+rLo2d63DCnJ11NsaKt6DsXrXqrs5yhx5HxaT95dOqA8WuiHeortftwcAFidHT7Sr+hU0VyMsBIacc+CRF+gA=', 'Assistant of BM': '1:chovd/WyKW5XKPkwUQVRbZKpXEeWSL/1dZrzCSFAFkeFcsPLETMyg1Bq79pPGimbTBMvBKW/KMQoT0A3WOzTJQE=', 'Customer Service': '1:LocZ8lSIVWwFl/owtdBKEz2lhVpuQjOkdU3uAyRRiQlqNO5PCdaXBKBuaXgGh2B0gPG25kXcpEpU7+v+AZlQmQA=', 'Relationship Management': '1:DiP+al/FljV3Y0+PuMA6ipy29FOznGq10wneQJ41XXD/u5lfeol8kodFRQz+6RbqiDwb4qSmn0FNzrsnPUoOqwA=', 'Consultant': '1:pBvptNzEcp21Apce+YH1ZZiwfcz7YoY+abI0GQqkOcBudeEQjZtElkaA6wsFrPQdj1+Tcm9GpJD5mDsrLARaUwA=', 'central': '1:OjI67WgjsZ9dG0pr8K9L6aSy6yTHMxv4L6BdjmYlM06yNZGx4jtdgvUyMJk5DrOJeMj5GIUw1Hu+OdaJLIxywwA=', 'prov1': '1:UfijFOxDNbh+INf8IrgDdwEsYeyamoq+ZQUjRHfyJTBOEwds9o86EygnV4W6gnkAgPAhRb4RSPsUyZDD6+4CQQA=', 'prov2': '1:GjzRJRWiWw/FT7NJd8RtmA2hU6b/loTgcL9Vqw1vbmKABgyUbg7OojHMJ6PhnAfhhSb8MPMYvRp0Uk4OgQ5L5gA=', 'prov3': '1:n3/bt65FeH7YRKWax35ZzeOOaEM1L1r57YHrzk96QXmd9xPkJN1cIVIdJbCu/slV7YtAb5jsNNuWupvm6vQP3gE=', 'prov4': '1:n5YUFudGFZyw5FjOT/UtYS+jwk8pw+WKjVOsDDvjH1XWrzfJQePjMKL/y/lR2wY5fmytatVgg6jM+l9h6CDEkgE=', 'prov5': '1:gzBwDVCEkarKo2Q29S1P7kC9+GGJ5bs3mNfe/6loT/MOGcyCI0zM6Wp4Yx9QDHdCqMMO3BqfSKTibDEaIuAaQQA='}}
     uSK = {'K': groupObj.deserialize(uSK_aa['K'].encode()),
             'KS': groupObj.deserialize(uSK_aa['KS'].encode())
     }
     AK = {}
-    for attrib in authorityAttributes[0:len(authorityAttributes)]:
+    for attrib in authorityAttributes: #[0:len(authorityAttributes)]:
         AK[attrib] = groupObj.deserialize(uSK_aa['AK'][attrib].encode())
     uSK ['AK'] = AK
     print (uSK)
@@ -334,6 +334,29 @@ def Deserialize_USK(jsUSK, user_attributes):
     print("USK: ", USK)
     return USK
 
+
+conn = pyodbc.connect("DRIVER={ODBC Driver 17 for SQL Server};server=database,1433;UID=SA;PWD=Pa55w0rd;database=crypto_db;");  
+
+cursor = conn.cursor()
+
+cursor.execute('select * from TransactionLog')
+rows = cursor.fetchall()
+for row in rows:
+    print(row)
+
+'''
+r.sendlineafter(b"uid: ", open("uid", "rb").read())
+
+uid = open("uid").read()
+
+with open(f"user-public-key-{uid}.pem", "rb") as f:
+    data = f.read().split(b'\n')
+    for line in data:
+        # print(line)
+        r.sendlineafter(b"Input: ", line)
+'''
+
+conn.close()
 
 # print("USER NODE: ")
 groupObj = PairingGroup('SS512')
@@ -401,4 +424,35 @@ k = groupObj.random(GT)
 policy_str = '((HEAD-DIRECTOR or CIO) and (CENTRAL or PROV5))'
 
 CT = maabe.encrypt(GPP, policy_str, k, authority_enc)
+
 print("CT: ", CT)
+
+r = remote("attr-auth", 2001)
+
+r.sendlineafter(b"uid: ", uid.encode())
+
+with open(f"user-info-{uid}.json") as f:
+    user_info = f.read()
+f.close()
+
+r.sendlineafter(b"user_info: ", user_info.encode())
+jsU = json.loads(user_info)
+
+user_secret_abe = r.recvline().strip().decode()
+
+jsUSK = json.loads(user_secret_abe)
+user_attributes = jsU['attributes']
+
+USK = Deserialize_USK(jsUSK, user_attributes)
+dec_userkey = {}
+dec_userkey['uid'] = uid # user1_private_CA['uid']
+dec_userkey['authoritySecretKeys'] = USK
+dec_userkey['keys'] = (user1_private_CA['uSK'][0],user1_private_CA['uSK'][1])
+print("dec_userkey: ", dec_userkey)
+print ("k: ", k)
+PT1 = maabe.decrypt(GPP, CT, dec_userkey)
+print ("PT1: ", PT1)
+#jsAuth = json.loads(r.recvline().strip().decode())
+#authority_dec = Deserialize_User_Skey_AA(jsAuth)
+
+r.close()
