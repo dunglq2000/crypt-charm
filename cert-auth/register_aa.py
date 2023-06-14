@@ -315,13 +315,11 @@ if __name__ == '__main__':
 
 
 
-        #send log 
+       
         #send log 
         jsLog = {}
-        jsLog = {'id': 'cert-auth', 'log': f'Sign cert for aa-{aid} to complete register_aa phase'}
+        jsLog = {'id': 'cert-auth', 'log': f'Sign certificate for aa-{aid}. Complete register_aa phase.'}
         strLog = json.dumps(jsLog)
-        #print (strLog.encode('utf-8'))
-    
         
         s = remote("log_node", 1335)
         s.sendline(strLog.encode('utf-8'))

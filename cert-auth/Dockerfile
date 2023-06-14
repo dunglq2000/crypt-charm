@@ -79,14 +79,14 @@ COPY sign_csr.py sign_csr.py
 COPY generate_global_key.py generate_global_key.py
 COPY register_user.py register_user.py
 COPY register_aa.py register_aa.py
-
-# COPY server.py server.py
+COPY init.sh init.sh
 
 COPY multisocat.py multisocat.py
 # COPY abe_key_ca_aa.py abe_key_ca_aa.py
 
-RUN python3 generate_certificate.py
-RUN python3 generate_global_key.py
+#RUN python3 generate_certificate.py
+#RUN python3 generate_global_key.py
+RUN chmod +x /home/cert-auth/init.sh
 
-CMD python3 multisocat.py
+CMD ./init.sh
         

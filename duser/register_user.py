@@ -1,10 +1,16 @@
 from pwn import remote, context
-
+import json
 
 context.log_level = 'Debug'
 
-#s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-#s.connect(("cert-auth", 1338))
+#send log 
+jsLog = {}
+jsLog = {'id': 'duser-new', 'log': 'register to CA to request uid and cert.'}
+strLog = json.dumps(jsLog)
+s_log = remote("log_node", 1335)
+s_log.sendline(strLog.encode('utf-8'))
+s_log.close()
+
 s = remote("cert-auth", 1338)
 
 with open("user-csr.pem", "rb") as f:

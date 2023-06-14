@@ -1,26 +1,29 @@
-if __name__ == '__main__':
-    import json
-    import os
-    import datetime
-    import uuid
+import json
+import os
+import datetime
+import uuid
 
- 
 
-    b_log = input()
-    now = datetime.datetime.now() 
-    log_text = b_log.decode()
-    jslog = json.loads(log_text)   
-    
 
-    
-    msg = f"[NOTIFICATION] Received log from {jslog['id']} at" + str(now) + ":" + f"{jslog['log']}"
+b_log = input()
+now = datetime.datetime.now() 
+jslog = json.loads(b_log)  
 
-    print (msg)
-    with open("/home/log_node/LogFile.txt", "a") as file:
+
+
+msg = f"[NOTIFICATION] Received log from {jslog['id']} at " + str(now) + ": " + f"{jslog['log']}"
+
+#print (msg)
+if not os.path.isfile("/home/log_node/LogFile"):
+    with open ("/home/log_node/LogFile", "a") as file:
         file.write(msg)
         file.write("\n")
-
+    file.close()
+else:
+    with open("/home/log_node/LogFile", "a") as file:
+        file.write(msg)
+        file.write("\n")
     file.close()
 
-    
+
 
