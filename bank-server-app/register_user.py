@@ -1,4 +1,6 @@
 from pwn import remote, context
+import os
+import json
 
 
 context.log_level = 'Debug'
@@ -53,5 +55,21 @@ f.close()
 with open(f"user-privatekeyabe-{uid}.json", "w") as f:
     f.write(abe_private_key)
 f.close()
+
+#list luu tap thuoc tinh cua user:
+user_attributes = ["HEAD-DIRECTOR", "CENTRAL", "PROV5"]    # vidu nhu vay   
+#print (len(user_attributes))
+
+#send file user info
+if not os.path.isfile (f"user-info-{uid}.json"):   #file nay gui toi AA
+    jsUser = {} 
+    attr_dict = {}
+    jsUser['uid'] = uid # user1_private_CA['uid'] 
+    attr_dict = user_attributes
+    jsUser['attributes'] = attr_dict
+    # print(f"user_info: ", jsUser)
+    with open (f"user-info-{uid}.json", "w") as f:
+        json.dump(jsUser, f)
+    f.close()
 
 s.close()

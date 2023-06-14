@@ -76,7 +76,9 @@ COPY generate_key.py generate_key.py
 COPY register_aa.py register_aa.py
 COPY receive_user_abekey.py receive_user_abekey.py
 COPY multisocat.py multisocat.py
-COPY distribute_abekey.py distribute_abekey.py
+COPY setup_aa_abekey.py setup_aa_abekey.py
+COPY distribute_abe_publickey.py distribute_abe_publickey.py
+COPY distribute_abe_privatekey.py distribute_abe_privatekey.py
 
 RUN python3 generate_key.py
 #RUN python3 abe_key_aa.py

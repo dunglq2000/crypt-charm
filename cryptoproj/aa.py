@@ -474,7 +474,7 @@ if __name__ == '__main__':
             tmpAK = {}
             print("Hehe:",user_pub_CA['uPK']) # day la pk, sk do 
             for attr in user_['attributes']:  
-                     #maabe.keygen(GPP, authorities[authority1], attr, users[alice['id']], alice['authoritySecretKeys'])            
+                #maabe.keygen(GPP, authorities[authority1], attr, users[alice['id']], alice['authoritySecretKeys'])            
                 USK = maabe.keygen(GPP, auth, attr, user_pub_CA['uPK'], None)  # chua giai quyet xong
                 print ("USK: ", USK)
                 tmpAK[attr] = groupObj.serialize(USK['AK'][attr]).decode()
@@ -514,23 +514,6 @@ if __name__ == '__main__':
                 f.close()
             # maabe.ctupdate(GPP, CT, revokedAttrs, UK['UKc']): thuc hien o cloud
 
-  
-            
-
-
-
-
-
-
-        
-
-
-        
-
-
-        
-
-
 
         #print(PK)
             
@@ -545,16 +528,7 @@ if __name__ == '__main__':
 
                     #public key sent to users
                 
-            
-            
 
-
-            
-                 
-       
-
-
-  
             #update key 
             revokedAttrs = "PROV5"  # su kiện gì cho thấy một attribute bị revoked khỏi user?
             UK = maabe.ukeygen(GPP, auth, revokedAttrs, user_pub_CA['uPK'])
@@ -577,25 +551,6 @@ if __name__ == '__main__':
             # maabe.ctupdate(GPP, CT, revokedAttrs, UK['UKc']): thuc hien o cloud.
 
             
-
-  
-            
-
-
-
-
-
-
-        
-
-
-        
-
-
-        
-
-
-
         #print(PK)
             
            # PK1 = groupObj.serialize(authAttrs[attrib]['PK1']).decode()

@@ -19,6 +19,7 @@ from charm.toolbox.pairinggroup import PairingGroup,ZR,G1,GT,pair
 from charm.toolbox.secretutil import SecretUtil
 from charm.toolbox.ABEncMultiAuth import ABEncMultiAuth
 
+
 class MAABE(object):
     def __init__(self, groupObj):
         self.util = SecretUtil(groupObj, verbose=False)  #Create Secret Sharing Scheme
@@ -358,6 +359,11 @@ if __name__ == '__main__':
 
         print(f"uid: {uid}")
 
+        # Send global parameters
+        with open(f"global-params.json") as f:
+            print(f.read())
+        f.close()
+
         # Generate MAABE key
         user_PU = {}
         user_PR = {}
@@ -410,9 +416,6 @@ if __name__ == '__main__':
         )
 
         sign_csr(csr, ca_public_key, ca_private_key, f"/home/user-{uid}/user-public-key-{uid}.pem")
-
-        # Send global parameters
-        print(GPP)
 
         # Send certificate
         with open(f"/home/user-{uid}/user-public-key-{uid}.pem", "r") as f:

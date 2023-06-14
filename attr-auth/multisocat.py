@@ -11,11 +11,18 @@ processes.append(subprocess.Popen([
     "EXEC:\"python3 /home/attr-auth/receive_user_abekey.py\",stderr"
 ]))
 
-
 processes.append(subprocess.Popen([
     "socat",
     "TCP-LISTEN:2000,reuseaddr,fork",
-    "EXEC:\"python3 /home/attr-auth/distribute_abekey.py\",stderr"
+    "EXEC:\"python3 /home/attr-auth/distribute_abe_publickey.py\",stderr"
+    ],
+    stdin=subprocess.PIPE, stdout=subprocess.PIPE
+))
+
+processes.append(subprocess.Popen([
+    "socat",
+    "TCP-LISTEN:2001,reuseaddr,fork",
+    "EXEC:\"python3 /home/attr-auth/distribute_abe_privatekey.py\",stderr"
     ],
     stdin=subprocess.PIPE, stdout=subprocess.PIPE
 ))

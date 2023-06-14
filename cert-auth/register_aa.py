@@ -264,7 +264,7 @@ if __name__ == '__main__':
         while True:
             line = input("Input: ")
             if line != '':
-                print(line)
+                #print(line)
                 certificate.append(line)
             else:
                 break
@@ -277,7 +277,13 @@ if __name__ == '__main__':
         
         aid = uuid.uuid4().hex
 
+        # Send authority id
         print(f"aid: {aid}")
+
+        # Send global parameters
+        with open("global-params.json") as f:
+            print(f.read())
+        f.close()
 
         if not os.path.exists(f"/home/aa-{aid}"):
             os.mkdir(f"/home/aa-{aid}")
@@ -313,19 +319,17 @@ if __name__ == '__main__':
                 print(line)
         f.close()
 
-
-
         #send log 
         #send log 
-        jsLog = {}
-        jsLog = {'id': 'cert-auth', 'log': f'Sign cert for aa-{aid} to complete register_aa phase'}
-        strLog = json.dumps(jsLog)
+        #jsLog = {}
+        #jsLog = {'id': 'cert-auth', 'log': f'Sign cert for aa-{aid} to complete register_aa phase'}
+        #strLog = json.dumps(jsLog)
         #print (strLog.encode('utf-8'))
     
         
-        s = remote("log_node", 1335)
-        s.sendline(strLog.encode('utf-8'))
-        s.close()
+        #s = remote("log_node", 1335)
+        #s.sendline(strLog.encode('utf-8'))
+        #s.close()
 
         # key_AA = {'GPP': GPP, 'aid': aid}
         # print(key_AA)

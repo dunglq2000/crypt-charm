@@ -71,6 +71,7 @@ WORKDIR /home/attr-auth
 COPY pki_helpers.py pki_helpers.py
 COPY generate_key.py generate_key.py
 COPY register_user.py register_user.py
+COPY decrypt_table.py decrypt_table.py
 
 RUN python3 generate_key.py
 
