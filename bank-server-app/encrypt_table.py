@@ -5,6 +5,8 @@ import pyodbc
 from pwn import remote, context
 import os
 import json
+import base64
+
 
 '''
 Kan Yang, Xiaohua Jia 
@@ -335,14 +337,12 @@ def Deserialize_USK(jsUSK, user_attributes):
     return USK
 
 
-conn = pyodbc.connect("DRIVER={ODBC Driver 17 for SQL Server};server=database,1433;UID=SA;PWD=Pa55w0rd;database=crypto_db;");  
+conn_db = pyodbc.connect("DRIVER={ODBC Driver 17 for SQL Server};server=database,1433;UID=SA;PWD=Pa55w0rd;database=crypto_db;");  
 
-cursor = conn.cursor()
+cursor_db = conn_db.cursor()
 
-cursor.execute('select * from TransactionLog')
-rows = cursor.fetchall()
-for row in rows:
-    print(row)
+# cursor.execute('select * from Branch')
+# rows = cursor.fetchall()
 
 '''
 r.sendlineafter(b"uid: ", open("uid", "rb").read())
@@ -356,7 +356,6 @@ with open(f"user-public-key-{uid}.pem", "rb") as f:
         r.sendlineafter(b"Input: ", line)
 '''
 
-conn.close()
 
 # print("USER NODE: ")
 groupObj = PairingGroup('SS512')
@@ -393,7 +392,7 @@ if not os.path.isfile (f"user-info-{uid}.json"):   # file nay gui toi AA
     jsUser['uid'] = uid # user1_private_CA['uid'] 
     attr_dict = user_attributes
     jsUser['attributes'] = attr_dict
-    print(f"user-info-{uid}: {jsUser}")
+    # print(f"user-info-{uid}: {jsUser}")
     with open (f"user_info-{uid}.json", "w") as f:
         json.dump(jsUser, f)
     f.close()
@@ -419,6 +418,8 @@ if os.path.isfile("Authority_enc.json"):
 
 '''
 
+# Test encryption
+'''
 k = groupObj.random(GT)
 
 policy_str = '((HEAD-DIRECTOR or CIO) and (CENTRAL or PROV5))'
@@ -456,3 +457,173 @@ print ("PT1: ", PT1)
 #authority_dec = Deserialize_User_Skey_AA(jsAuth)
 
 r.close()
+'''
+
+
+from aes_gcm_128_helpers import encrypt_AES_GCM
+from cp_abe_services import deserialize_GPP, serialize_ciphertext
+import mysql.connector
+
+
+def encrypt_datarow(cursor, str_querry):   #cái này gửi lên cloud 
+    cursor.execute(str_querry)
+    rows = cursor.fetchall()
+    enc_data = []
+    for row in rows:
+        #get data in 1 row of rows
+        '''
+        plaintext = ""
+        for index in range(len(row)):
+            if(index == len(row)-1):
+                plaintext += str(row[index])
+            else:
+                plaintext += str(row[index])+'\x00'
+        '''
+
+        plaintext = ','.join(list(map(str, row))).encode()
+
+        key = groupObj.random(GT)
+        key_AES = groupObj.serialize(key)[:16]
+        
+        # print(f"plaintext: {plaintext}")
+        # print(f"key: {key_AES}")
+
+        policy_str = '((HEAD-DIRECTOR or CIO) and (CENTRAL or PROV5))'
+        #send key <pairing group> to Encrypt(content key)
+        encrypted_key = encrypt_content_key(key, policy_str)
+        ret_ciphertext = encrypt_AES_GCM(plaintext, key_AES) # <byte>
+        #convert ret_cipher to base64 from bytes
+        b64_ret_ciphertext = base64.b64encode(ret_ciphertext) # <byte> of b64
+        b64_ret_ciphertext = b64_ret_ciphertext.decode() # string
+        b64_encrypted_key = base64.b64encode(encrypted_key.encode()).decode()
+        my_tuple = (b64_ret_ciphertext, b64_encrypted_key) # (ciphertext, enc(content k) )
+        enc_data.append(my_tuple)
+
+    return enc_data
+
+
+def encrypt_content_key(key, policy_str):
+    # key pairing group GT
+    maabe = MAABE(groupObj=groupObj)
+    '''
+    jsAuth = {}
+    if os.path.isfile("Authority_enc.json"):
+        with open("Authority_enc.json", "r") as f:
+            jsAuth = json.load(f)
+        f.close()
+    authority = deserialize_AA_PK(jsAuth) # tuple
+    '''
+    authority = authority_enc
+
+    jsGPP = {}
+    if os.path.isfile("global-params.json"): #nhan tu CA
+        with open ("global-params.json", "r") as f:
+            jsGPP = json.load(f)
+        f.close()
+    GPP = deserialize_GPP(jsGPP)
+    k = maabe.encrypt(GPP, policy_str, key, authority)
+    k = serialize_ciphertext(k) # convert k to string
+    
+    # print(k)
+    
+    return k
+
+
+config = {
+    'host':'democrypto.mysql.database.azure.com',
+    'user':'demo',
+    'password':'crypto@12345',
+    'database':'testsql'
+}                           
+
+# Construct connection string
+
+try:
+    conn = mysql.connector.connect(**config)
+    print("Connection established")
+except mysql.connector.Error as err:
+    if err.errno == errorcode.ER_ACCESS_DENIED_ERROR:
+        print("Something is wrong with the user name or password")
+    elif err.errno == errorcode.ER_BAD_DB_ERROR:
+        print("Database does not exist")
+    else:
+        print(err)
+else:
+    cursor_cloud = conn.cursor()
+# Drop previous table of same name if one exists
+
+    cursor_cloud.execute("DROP TABLE IF EXISTS TransactionLog;")
+    cursor_cloud.execute("DROP TABLE IF EXISTS Card;")
+    cursor_cloud.execute("DROP TABLE IF EXISTS Account;")
+    cursor_cloud.execute("DROP TABLE IF EXISTS Branch;")
+    cursor_cloud.execute("DROP TABLE IF EXISTS Customer;")
+    cursor_cloud.execute("DROP TABLE IF EXISTS Bank;")
+
+    print("Finished dropping table (if existed).")
+    #Create table 
+    cursor_cloud.execute("create table if not exists Account (cipher_data varchar(200), cipher_key varchar(4096));")
+    cursor_cloud.execute("create table if not exists Customer (cipher_data varchar(200), cipher_key varchar(4096));")
+    cursor_cloud.execute("create table if not exists Bank (cipher_data varchar(200), cipher_key varchar(4096));")
+    cursor_cloud.execute("create table if not exists Branch (cipher_data varchar(200), cipher_key varchar(4096));")
+    cursor_cloud.execute("create table if not exists TransactionLog (cipher_data varchar(200), cipher_key varchar(4096));")
+    cursor_cloud.execute("create table if not exists Card (cipher_data varchar(200), cipher_key varchar(4096))")
+
+    enc_data = encrypt_datarow(cursor_db,'select * from Bank')
+    for i in range (0, len(enc_data)):
+        cursor_cloud.execute("INSERT INTO Bank (cipher_data, cipher_key) VALUES ('%s', '%s');" % (enc_data[i][0], enc_data[i][1]))
+    #enc_data = encrypt_datarow(cursor_db,'select * from Branch')
+    #for i in range (0, len(enc_data)):
+    #    cursor_cloud.execute("INSERT INTO Branch (cipher_data, cipher_key) VALUES ('%s', '%s');" % (enc_data[i][0], enc_data[i][1]))
+    #enc_data = encrypt_datarow(cursor_db,'select * from Customer')
+    #for i in range (0, len(enc_data)):
+    #    cursor_cloud.execute("INSERT INTO Customer (cipher_data, cipher_key) VALUES ('%s', '%s');" %(enc_data[i][0], enc_data[i][1]))
+    #enc_data = encrypt_datarow(cursor_db,'select * from Account')
+    #for i in range (0, len(enc_data)):
+    #    cursor_cloud.execute("INSERT INTO Account (cipher_data, cipher_key) VALUES ('%s', '%s');" %(enc_data[i][0], enc_data[i][1]))
+    #enc_data = encrypt_datarow(cursor_db,'select * from Card')
+    #for i in range (0, len(enc_data)):
+    #    cursor_cloud.execute("INSERT INTO Card (cipher_data, cipher_key) VALUES ('%s', '%s');" %(enc_data[i][0], enc_data[i][1]))
+    #enc_data = encrypt_datarow(cursor_db,'select * from TransactionLog')
+    #for i in range (0, len(enc_data)):
+    #    cursor_cloud.execute("INSERT INTO TransactionLog (cipher_data, cipher_key) VALUES ('%s', '%s');" %(enc_data[i][0], enc_data[i][1]))
+
+
+    #insert and enc to send to cloud
+    '''
+    table = input("Enter table: ")
+    values = ()
+    if table == 'Bank':
+        values = inputBank(table, cursor_db)
+        cursor_cloud.execute(f"INSERT INTO {table} (cipher_data, cipher_key) VALUES ('%s, %s');" %(values[0], values[1]))
+
+    elif  table == 'Account':
+        values = inputAccount(table, cursor_db)
+        cursor_cloud.execute(f"INSERT INTO {table} (cipher_data, cipher_key) VALUES ('%s, %s');" %(values[0], values[1]))
+
+    elif table == 'Branch':
+        values = inputBranch(table, cursor_db)
+        cursor_cloud.execute(f"INSERT INTO {table} (cipher_data, cipher_key) VALUES ('%s, %s');" %(values[0], values[1]))
+
+    elif  table == 'Customer':
+        values = inputCustomer(table, cursor_db)
+        cursor_cloud.execute(f"INSERT INTO {table} (cipher_data, cipher_key) VALUES ('%s, %s');" %(values[0], values[1]))
+
+    elif table == 'Card':
+        values = inputCard(table, cursor_db)
+        cursor_cloud.execute(f"INSERT INTO {table} (cipher_data, cipher_key) VALUES ('%s, %s');" %(values[0], values[1]))
+
+    else:
+        values = inputTransactionLog(table, cursor_db)
+        cursor_cloud.execute(f"INSERT INTO {table} (cipher_data, cipher_key) VALUES ('%s, %s');" %(values[0], values[1]))
+    '''
+
+    # dong ket noi toi cloud    
+    conn.commit()
+    cursor_cloud.close()
+    conn.close()
+
+cursor_db.close()
+conn_db.close()
+
+#Phần này để kết nối với database lấy data raw xử lý 
+

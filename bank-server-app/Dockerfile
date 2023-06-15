@@ -16,6 +16,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
                 wget \
                 ca-certificates \
                 curl \
+                #libmysqlclient-dev \
         && rm -rf /var/lib/apt/lists/*
 
 RUN apt-get update && apt-get install -y python3-distutils python3-pip python3-venv
@@ -83,9 +84,11 @@ COPY encrypt_table.py encrypt_table.py
 COPY generate_key.py generate_key.py
 COPY pki_helpers.py pki_helpers.py
 COPY register_user.py register_user.py
+COPY aes_gcm_128_helpers.py aes_gcm_128_helpers.py
+COPY cp_abe_services.py cp_abe_services.py
 
 #RUN pip3 install pandas sqlalchemy openpyxl pyodbc cryptography pymssql
-RUN pip3 install openpyxl pyodbc cryptography pymssql pwntools
+RUN pip3 install openpyxl pyodbc cryptography pymssql pwntools pycryptodome mysql-connector-python
 
 RUN python3 generate_key.py
 

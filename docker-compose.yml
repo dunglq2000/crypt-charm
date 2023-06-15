@@ -10,8 +10,8 @@ services:
   duser:
     build: duser
 
-  cloud:
-    build: cloud
+  #cloud:
+  #  build: cloud
 
   log_node:
     build: log_node

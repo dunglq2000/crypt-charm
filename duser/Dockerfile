@@ -55,7 +55,8 @@ RUN curl https://sh.rustup.rs -sSf | bash -s -- -y
 RUN echo 'source $HOME/.cargo/env' >> $HOME/.bashrc
 
 RUN python3 -m pip install --upgrade pip
-RUN python3 -m pip install cryptography pwntools
+# RUN python3 -m pip install cryptography pwntools
+RUN pip3 install openpyxl pyodbc cryptography pwntools pycryptodome mysql-connector-python
 
 #COPY pki_helpers.py /home/attr-auth/pki_helpers.py
 #COPY keygen.py /home/attr-auth/keygen.py
@@ -72,6 +73,8 @@ COPY pki_helpers.py pki_helpers.py
 COPY generate_key.py generate_key.py
 COPY register_user.py register_user.py
 COPY decrypt_table.py decrypt_table.py
+COPY aes_gcm_128_helpers.py aes_gcm_128_helpers.py
+COPY cp_abe_services.py cp_abe_services.py
 
 RUN python3 generate_key.py
 

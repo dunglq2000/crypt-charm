@@ -57,16 +57,6 @@ RUN echo 'source $HOME/.cargo/env' >> $HOME/.bashrc
 RUN python3 -m pip install --upgrade pip
 RUN python3 -m pip install cryptography pwntools
 
-#COPY pki_helpers.py /home/attr-auth/pki_helpers.py
-#COPY keygen.py /home/attr-auth/keygen.py
-#COPY server.py /home/attr-auth/server.py
-#COPY getcert.py /home/attr-auth/getcert.py
-
-#CMD ["python3", "/home/attr-auth/keygen.py"]
-
-#CMD ["socat", "-u", "FILE:\"/home/attr-auth/server-csr.pem\"", \
-#        "TCP-LISTEN:1338,reuseaddr,fork"]
-
 WORKDIR /home/attr-auth
 COPY pki_helpers.py pki_helpers.py
 COPY generate_key.py generate_key.py
