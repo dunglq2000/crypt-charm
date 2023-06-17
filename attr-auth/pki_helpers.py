@@ -21,7 +21,8 @@ def generate_private_key(filename: str, passphrase: str):
             private_key.private_bytes(
                 encoding=serialization.Encoding.PEM,
                 format=serialization.PrivateFormat.TraditionalOpenSSL,
-                encryption_algorithm=algorithm,
+                #encryption_algorithm=algorithm,
+                encryption_algorithm=serialization.NoEncryption()
             )
         )
 

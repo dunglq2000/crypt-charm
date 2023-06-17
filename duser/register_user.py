@@ -13,7 +13,7 @@ s_log = remote("log_node", 1335)
 s_log.sendline(strLog.encode('utf-8'))
 s_log.close()
 
-s = remote("cert-auth", 1338)
+s = remote("cert-auth", 1338, ssl=True)
 
 with open("user-csr.pem", "rb") as f:
     data = f.read().split(b'\n')

@@ -3,18 +3,22 @@ import subprocess
 import signal
 
 
+aid = open('aid').read()
+
 processes = []
 
 processes.append(subprocess.Popen([
     "socat",
     #"-dddd",
-    "TCP-LISTEN:1339,reuseaddr,fork",
+    #"TCP-LISTEN:1339,reuseaddr,fork",
+    "OPENSSL-LISTEN:1339,reuseaddr,fork,cert=aa.pem,verify=0",
     "EXEC:\"python3 /home/attr-auth/receive_user_abekey.py\",stderr"
 ]))
 
 processes.append(subprocess.Popen([
     "socat",
-    "TCP-LISTEN:2000,reuseaddr,fork",
+    #"TCP-LISTEN:2000,reuseaddr,fork",
+    "OPENSSL-LISTEN:2000,reuseaddr,fork,cert=aa.pem,verify=0",
     "EXEC:\"python3 /home/attr-auth/distribute_abe_publickey.py\",stderr"
     ],
     stdin=subprocess.PIPE, stdout=subprocess.PIPE
@@ -22,7 +26,8 @@ processes.append(subprocess.Popen([
 
 processes.append(subprocess.Popen([
     "socat",
-    "TCP-LISTEN:2001,reuseaddr,fork",
+    #"TCP-LISTEN:2001,reuseaddr,fork",
+    "OPENSSL-LISTEN:2001,reuseaddr,fork,cert=aa.pem,verify=0",
     "EXEC:\"python3 /home/attr-auth/distribute_abe_privatekey.py\",stderr"
     ],
     stdin=subprocess.PIPE, stdout=subprocess.PIPE

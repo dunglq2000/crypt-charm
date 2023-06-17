@@ -74,4 +74,4 @@ RUN python3 generate_key.py
 #RUN python3 abe_key_aa.py
 
 #CMD socat EXEC:"python3 receive_user_abekey.py",stderr TCP-LISTEN:1339,fork,reuseaddr
-CMD python3 multisocat.py
+#CMD python3 multisocat.py

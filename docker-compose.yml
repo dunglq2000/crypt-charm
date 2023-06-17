@@ -3,6 +3,8 @@ version: '2'
 services:
   attr-auth:
     build: attr-auth
+    stdin_open: true
+    tty: true
 
   cert-auth:
     build: cert-auth

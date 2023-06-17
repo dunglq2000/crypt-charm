@@ -1,5 +1,6 @@
 from pwn import remote, context
 import json
+import subprocess
 
 context.log_level = 'Debug'
 
@@ -13,7 +14,7 @@ s_log.close()
 
 
 #register_aa
-s = remote("cert-auth", 1337)
+s = remote("cert-auth", 1337, ssl=True)
 
 with open("aa-csr.pem", "rb") as f:
     data = f.read().split(b'\n')
@@ -56,6 +57,16 @@ with open(f"aa-public-key-{aid}.pem", "w") as f:
     f.write("\n".join(public_key) + "\n")
 f.close()
 
-
 s.close()
 
+with open("aa-private-key.pem") as f:
+    first = f.read()
+f.close()
+
+with open(f"aa-public-key-{aid}.pem") as f:
+    second = f.read()
+f.close()
+
+with open("aa.pem", "w") as f:
+    f.write(first + second)
+f.close()

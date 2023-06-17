@@ -13,15 +13,16 @@ def generate_private_key(filename: str, passphrase: str):
         public_exponent=65537, key_size=2048, backend=default_backend()
     )
 
-    utf8_pass = passphrase.encode("utf-8")
-    algorithm = serialization.BestAvailableEncryption(utf8_pass)
+    #utf8_pass = passphrase.encode("utf-8")
+    #algorithm = serialization.BestAvailableEncryption(utf8_pass)
 
     with open(filename, "wb") as keyfile:
         keyfile.write(
             private_key.private_bytes(
                 encoding=serialization.Encoding.PEM,
                 format=serialization.PrivateFormat.TraditionalOpenSSL,
-                encryption_algorithm=algorithm,
+                #encryption_algorithm=algorithm,
+                encryption_algorithm=serialization.NoEncryption()
             )
         )
     keyfile.close()

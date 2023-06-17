@@ -306,7 +306,8 @@ if __name__ == '__main__':
         ca_private_key_file = open("ca-private-key.pem", "rb")
         ca_private_key = serialization.load_pem_private_key(
             ca_private_key_file.read(),
-            b'secret_password',
+            #b'secret_password',
+            password=None,
             backend=default_backend()
         )
 

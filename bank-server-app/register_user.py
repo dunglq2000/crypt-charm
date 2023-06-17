@@ -14,7 +14,7 @@ s_log.close()
 
 #s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 #s.connect(("cert-auth", 1338))
-s = remote("cert-auth", 1338)
+s = remote("cert-auth", 1338, ssl=True)
 
 with open("user-csr.pem", "rb") as f:
     data = f.read().split(b'\n')
