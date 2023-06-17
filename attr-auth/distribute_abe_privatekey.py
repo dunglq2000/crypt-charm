@@ -472,12 +472,7 @@ if __name__ == "__main__":
         with open(f"/home/user-{uid}/attributes.json", "w") as f:
             json.dump(jsUser,f)
         f.close()
-        
-    '''
-    with open(f"/home/user-{uid}/attributes.json") as f:
-        print(f.read())
-    f.close()
-    '''
+    
 
     user_ = Deserialize_user_info(jsUser)
     
