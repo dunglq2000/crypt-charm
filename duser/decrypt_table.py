@@ -396,9 +396,9 @@ if not os.path.isfile (f"user-info-{uid}.json"):   # file nay gui toi AA
         json.dump(jsUser, f)
     f.close()
 
-# querry abe public key from AA
+# querry abe public key from AA neu node nay la owner (update: owner duoc quy ve thang bank-server-app)
 
-context.log_level = 'Debug'
+context.log_level = 'Debug'     
 r = remote("attr-auth", 2000)
 
 jsAuth = json.loads(r.recvline().strip().decode())
@@ -429,7 +429,7 @@ print("CT: ", CT)
 '''
 
 
-r = remote("attr-auth", 2001)
+r = remote("attr-auth", 2001)    # request SK de decrypt
 
 r.sendlineafter(b"uid: ", uid.encode())
 
@@ -512,7 +512,7 @@ def decrypt_datarow(cursor, str_querry):
 
         key_AES = groupObj.serialize(key)[:16]
         plaintext = decrypt_AES_GCM(ciphertext, key_AES)
-        print(plaintext.decode().split(','))
+        print(plaintext.decode().split(';'))
         dec_data.append(plaintext)
 
     return dec_data

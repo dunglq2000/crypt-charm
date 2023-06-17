@@ -240,25 +240,6 @@ def Deserialize_GPP(jsGPP):
     return GPP
 
 
-def Register_User(GPP,alice):
-    maabe = MAABE(groupObj)
-    #alice = { 'id': 'alice', 'authoritySecretKeys': {}, 'keys': None, 'set_of_uspk':{} }
-    
-    #register
-    alice['keys'], alice['set_of_uspk'] = maabe.registerUser(GPP) #private , public
-    print(alice['set_of_uspk'])
-    # we need send for AA user[alice['id']] is set of userPK
-    # Serialize {'alice': set_of_uspk{} } send to AA
-    #uspk : {'pk':[,] ,'sk': }
-    str_sk = groupObj.serialize(alice['set_of_uspk']['sk'])
-    str_pk = groupObj.serialize(alice['set_of_uspk']['pk'])
-    send_user= {
-        'alice': {'pk': str_pk, 'sk': str_sk}
-    }
-
-    str_send_user = str(send_user)
-    print(str_send_user)
-
 
 def Deserialize_User_Skey_CA(jsU):
     user_PR = {}
@@ -480,7 +461,7 @@ def encrypt_datarow(cursor, str_querry):   #cái này gửi lên cloud
                 plaintext += str(row[index])+'\x00'
         '''
 
-        plaintext = ','.join(list(map(str, row))).encode()
+        plaintext = ';'.join(list(map(str, row))).encode()
 
         key = groupObj.random(GT)
         key_AES = groupObj.serialize(key)[:16]

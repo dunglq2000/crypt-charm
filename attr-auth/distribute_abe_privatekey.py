@@ -466,8 +466,16 @@ if __name__ == "__main__":
 
     jsUser = json.loads(user_info)
 
-    user_ = Deserialize_user_info(jsUser)
+    
+    print(jsUser)
+    if not os.path.isfile(f"/home/user-{uid}/attributes.json"):
+        with open(f"/home/user-{uid}/attributes.json", "w") as f:
+            json.dump(jsUser,f)
+        f.close()
+    
 
+    user_ = Deserialize_user_info(jsUser)
+    
     auth = SKa, PKa, authAttrs
 
     user_pub_CA = Deserialize_user_CA(uid)
@@ -482,8 +490,9 @@ if __name__ == "__main__":
         USK = maabe.keygen(GPP, auth, attr, user_pub_CA['uPK'], None)  # chua giai quyet xong
         #print ("USK: ", USK)
         tmpAK[attr] = groupObj.serialize(USK['AK'][attr]).decode()
-    
-    if not os.path.isfile(f"user-sercetkeyabe-{uid}.json"):
+
+       
+    if not os.path.isfile(f"/home/user-{uid}/user-sercetkeyabe-{uid}.json"):
         jsUSK = {
             'K': groupObj.serialize(USK['K']).decode(),
             'KS': groupObj.serialize(USK['KS']).decode()

@@ -164,7 +164,7 @@ def encrypt_content_key(key, policy_str):
     return k
 
 
-def ct_update(CT ): #CT is <string> this function use by encrypt_services to request old CT -> update CT
+def ct_update(CT): #CT is <string> this function use by encrypt_services to request old CT -> update CT
     maabe = MAABE(groupObj=groupObj)
     #desrialize UKc
     CT = deserialize_ciphertext(CT)
