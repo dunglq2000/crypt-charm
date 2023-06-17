@@ -86,6 +86,8 @@ COPY pki_helpers.py pki_helpers.py
 COPY register_user.py register_user.py
 COPY aes_gcm_128_helpers.py aes_gcm_128_helpers.py
 COPY cp_abe_services.py cp_abe_services.py
+COPY multisocat.py multisocat.py
+COPY receive_revoke.py receive_revoke.py
 
 #RUN pip3 install pandas sqlalchemy openpyxl pyodbc cryptography pymssql
 RUN pip3 install openpyxl pyodbc cryptography pymssql pwntools pycryptodome mysql-connector-python
@@ -93,3 +95,4 @@ RUN pip3 install openpyxl pyodbc cryptography pymssql pwntools pycryptodome mysq
 RUN python3 generate_key.py
 
 #RUN python3 read_excel2.py
+CMD python3 multisocat.py

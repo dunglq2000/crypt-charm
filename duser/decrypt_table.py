@@ -399,7 +399,7 @@ if not os.path.isfile (f"user-info-{uid}.json"):   # file nay gui toi AA
 # querry abe public key from AA neu node nay la owner (update: owner duoc quy ve thang bank-server-app)
 
 context.log_level = 'Debug'     
-r = remote("attr-auth", 2000)
+r = remote("attr-auth", 2000, ssl=True)
 
 jsAuth = json.loads(r.recvline().strip().decode())
 authority_enc = Deserialize_User_Pkey_AA(jsAuth)
@@ -429,7 +429,7 @@ print("CT: ", CT)
 '''
 
 
-r = remote("attr-auth", 2001)    # request SK de decrypt
+r = remote("attr-auth", 2001, ssl=True)    # request SK de decrypt
 
 r.sendlineafter(b"uid: ", uid.encode())
 

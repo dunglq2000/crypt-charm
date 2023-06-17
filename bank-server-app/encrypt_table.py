@@ -240,7 +240,6 @@ def Deserialize_GPP(jsGPP):
     return GPP
 
 
-
 def Deserialize_User_Skey_CA(jsU):
     user_PR = {}
     user_PR ['uid'] = jsU['uid']
@@ -381,7 +380,7 @@ if not os.path.isfile (f"user-info-{uid}.json"):   # file nay gui toi AA
 # querry abe public key from AA
 
 context.log_level = 'Debug'
-r = remote("attr-auth", 2000)
+r = remote("attr-auth", 2000, ssl=True)
 
 jsAuth = json.loads(r.recvline().strip().decode())
 authority_enc = Deserialize_User_Pkey_AA(jsAuth)

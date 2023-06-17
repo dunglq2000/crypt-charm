@@ -1,8 +1,8 @@
-
 from charm.toolbox.pairinggroup import PairingGroup,ZR,G1,GT,pair
 from charm.toolbox.secretutil import SecretUtil
 from charm.toolbox.ABEncMultiAuth import ABEncMultiAuth
 from pwn import remote, context
+
 
 class MAABE(object):
     def __init__(self, groupObj):
@@ -200,6 +200,7 @@ class MAABE(object):
         CT['C'][attribute] = CT['C'][attribute] * (CT['DS'][attribute] ** UKc[1])
         CT['DS'][attribute] = CT['DS'][attribute] ** UKc[0]
 
+
 def Deserialize_user_info(jsUser):
     #info gom uid, verify code, tap thuoc tinh
     user = {}
@@ -207,6 +208,7 @@ def Deserialize_user_info(jsUser):
     user['attributes'] = jsUser['attributes'] #jsUser ['attributes']
     # print("user_info: ",user)
     return user
+
 
 def deserialize_aa_SK(jsSKa):
     SKa = {
@@ -229,11 +231,14 @@ def deserialize_aa_PK(jsPKa):
     authAttrs = {}
     for attrib in _authAttrs:
         authAttrs[attrib] = {
+            'VK': groupObj.deserialize(_authAttrs[attrib]['VK'].encode()),
             'PK1': groupObj.deserialize(_authAttrs[attrib]['PK1'].encode()),
             'PK2': groupObj.deserialize(_authAttrs[attrib]['PK1'].encode())
         }
 
     return PKa, authAttrs
+
+
 def Deserialize_user_publickeyABE (jsUPK):
     ##{"uid": "fbc935be7ada4918b5ddd5a0f210ce44", "uPK": {"pk": "1:Nm8SySbKa/jeFwHKv9FPW8Qo6FmwZ0J2tvo/KjpY6+bYQgLonrhbMbI9iDmNY5SpbbNi6TdXgI9VyOimcfhMSQE=", "sk": "0:DXiU8O1cjCti+w1xT1LSF8CiC6w="}}
     UPK = {}
@@ -246,6 +251,8 @@ def Deserialize_user_publickeyABE (jsUPK):
     
 
     return UPK
+
+
 def Serialize_User_USK_Update(USK):
     jsUSK = {}
     jsUSK = {
@@ -269,6 +276,7 @@ def Deserialize_User_USK_Update(jsUSK):
         USK['AK'][attr] = groupObj.deserialize(jsUSK['AK'][attr].encode())
     return  USK
 
+
 if __name__ == "__main__":
     import json
     import os
@@ -291,7 +299,8 @@ if __name__ == "__main__":
     
     #
     list_attr = []
-    revoke_uid = input("Choose user to revoke attribute: ")
+    revoke_uid = input("Choose user to revoke attribute: ").strip()
+    #print(revoke_uid)
     revoke_attr = ""
     if os.path.isfile(f"/home/user-{revoke_uid}/attributes.json"):
         print("Choose the below attribute to revoke: ")
@@ -302,8 +311,9 @@ if __name__ == "__main__":
             for attr in list_attr:
                 print(attr)
         f.close()
-        revoke_attr = input(">> ")
+        revoke_attr = input(">> ").strip()
     else:
+        print("User not found!")
         exit(0)
     if os.path.isfile("global-params.json"):   
         with open("global-params.json", "r") as f:
@@ -337,14 +347,14 @@ if __name__ == "__main__":
             jsUPK = {}
             UPK = {}
             with open(f"/home/user-{uid}/user-publickeyabe-{uid}.json", "r") as f:
-                json.load(jsUPK,f)
+                jsUPK = json.load(f)
                 UPK = Deserialize_user_publickeyABE (jsUPK)
             f.close()
             UK = maabe.ukeygen(GPP, auth, revoke_attr, UPK)
             jsUSK = {}
             USK = {}
             with open(f"/home/user-{uid}/user-secretkeyabe-{uid}.json", "r") as f:
-                json.load(jsUSK,f)
+                jsUSK = json.load(f)
                 USK = Deserialize_User_USK_Update(jsUSK)
             f.close()
 
@@ -354,18 +364,29 @@ if __name__ == "__main__":
                 json.dump(jsUSK,f)                
             f.close()
 
-    auth[f'{revoke_attr}']['VK'] = newVersionKey
-    auth[f'{revoke_attr}']['PK1'] = auth['ONE']['PK1']  ** UK['UKc'][0]
-    auth[f'{revoke_attr}']['PK2'] = auth['ONE']['PK2'] ** UK['UKc'][0]
 
-    
+    #auth[f'{revoke_attr}']['VK'] = newVersionKey
+    #auth[f'{revoke_attr}']['PK1'] = auth['ONE']['PK1']  ** UK['UKc'][0]
+    #auth[f'{revoke_attr}']['PK2'] = auth['ONE']['PK2'] ** UK['UKc'][0]
+    authAttrs[f'{revoke_attr}']['VK'] = newVersionKey
+    authAttrs[f'{revoke_attr}']['PK1'] = authAttrs[f'{revoke_uid}']['PK1']  ** UK['UKc'][0]
+    authAttrs[f'{revoke_attr}']['PK2'] = authAttrs[f'{revoke_uid}']['PK2'] ** UK['UKc'][0]
 
     #send UKc to bank-server-app to update:
-    ser_UKc = ()
-    ser_UKc[0] = groupObj.serialize(UK['UKc'][0]).decode()
-    ser_UKc[1] = groupObj.serialize(UK['UKc'][1]).decode()
+    #ser_UKc = ()
+    #ser_UKc[0] = groupObj.serialize(UK['UKc'][0]).decode()
+    #ser_UKc[1] = groupObj.serialize(UK['UKc'][1]).decode()
+    ser_UKc = []
+    ser_UKc.append(groupObj.serialize(UK['UKc'][0]).decode())
+    ser_UKc.append(groupObj.serialize(UK['UKc'][1]).decode())
+    ser_UKc.append(revoke_attr)
+
+    jsUKc = { "UKc": ser_UKc }
+
     context.log_level = 'Debug'
     s = remote("bank-server-app", 1334)  # cái này em muốn mở port để gửi UKc tới cloud xong cloud sẽ chạy update_CT.py để update cipher_key cho các tables.
+    s.sendlineafter("Input: ", json.dumps(jsUKc))
+    s.close()
      
 
     

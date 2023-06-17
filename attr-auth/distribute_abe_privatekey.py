@@ -467,7 +467,7 @@ if __name__ == "__main__":
     jsUser = json.loads(user_info)
 
     
-    print(jsUser)
+    #print(jsUser)
     if not os.path.isfile(f"/home/user-{uid}/attributes.json"):
         with open(f"/home/user-{uid}/attributes.json", "w") as f:
             json.dump(jsUser,f)
@@ -502,7 +502,7 @@ if __name__ == "__main__":
             jsUSK['AK'] = tmpAK
         
         with open(f"/home/user-{uid}/user-secretkeyabe-{uid}.json", "w") as f:
-            json.dump(jsUSK,f)
+            json.dump(jsUSK, f)
         f.close()
     
     with open(f"/home/user-{uid}/user-secretkeyabe-{uid}.json") as f:

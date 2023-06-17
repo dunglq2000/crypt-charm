@@ -17,6 +17,7 @@ from charm.toolbox.pairinggroup import PairingGroup,ZR,G1,GT,pair
 from charm.toolbox.secretutil import SecretUtil
 from charm.toolbox.ABEncMultiAuth import ABEncMultiAuth
 
+
 class MAABE(object):
     def __init__(self, groupObj):
         self.util = SecretUtil(groupObj, verbose=False)  #Create Secret Sharing Scheme
@@ -386,9 +387,10 @@ if __name__ == "__main__":
             PK_do = {}
             
             for attrib in authorityAttributes:
+                VK = groupObj.serialize(authAttrs[attrib]['VK'])
                 PK1 = groupObj.serialize(authAttrs[attrib]['PK1'])
                 PK2 = groupObj.serialize(authAttrs[attrib]['PK2'])
-                PK_do[attrib]= {'PK1': PK1.decode(), 'PK2': PK2.decode()}
+                PK_do[attrib]= {'VK': VK.decode(), 'PK1': PK1.decode(), 'PK2': PK2.decode()}
             
             jsAuthority = {
                 'PK': ({}, PK, PK_do),

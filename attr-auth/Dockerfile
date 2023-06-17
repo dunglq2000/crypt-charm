@@ -69,9 +69,12 @@ COPY multisocat.py multisocat.py
 COPY setup_aa_abekey.py setup_aa_abekey.py
 COPY distribute_abe_publickey.py distribute_abe_publickey.py
 COPY distribute_abe_privatekey.py distribute_abe_privatekey.py
+COPY revoke_attr.py revoke_attr.py
+COPY receive_user_attr.py receive_user_attr.py
 
 RUN python3 generate_key.py
 #RUN python3 abe_key_aa.py
 
 #CMD socat EXEC:"python3 receive_user_abekey.py",stderr TCP-LISTEN:1339,fork,reuseaddr
 #CMD python3 multisocat.py
+CMD /bin/bash

@@ -81,3 +81,9 @@ if not os.path.isfile (f"user-info-{uid}.json"):   #file nay gui toi AA
 
 s.close()
 
+s = remote("attr-auth", 1340, ssl=True)
+with open(f"user-info-{uid}.json") as f:
+    data = f.read()
+    s.sendlineafter(b"uid: ", uid.encode())
+    s.sendlineafter(b"attributes: ", data.encode())
+s.close()

@@ -3,8 +3,6 @@ import subprocess
 import signal
 
 
-aid = open('aid').read()
-
 processes = []
 
 processes.append(subprocess.Popen([
@@ -13,6 +11,14 @@ processes.append(subprocess.Popen([
     #"TCP-LISTEN:1339,reuseaddr,fork",
     "OPENSSL-LISTEN:1339,reuseaddr,fork,cert=aa.pem,verify=0",
     "EXEC:\"python3 /home/attr-auth/receive_user_abekey.py\",stderr"
+]))
+
+processes.append(subprocess.Popen([
+    "socat",
+    #"-dddd",
+    #"TCP-LISTEN:1339,reuseaddr,fork",
+    "OPENSSL-LISTEN:1340,reuseaddr,fork,cert=aa.pem,verify=0",
+    "EXEC:\"python3 /home/attr-auth/receive_user_attr.py\",stderr"
 ]))
 
 processes.append(subprocess.Popen([
