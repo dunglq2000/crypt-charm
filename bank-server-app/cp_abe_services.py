@@ -168,11 +168,10 @@ def ct_update(CT): #CT is <string> this function use by encrypt_services to requ
     maabe = MAABE(groupObj=groupObj)
     #desrialize UKc
     CT = deserialize_ciphertext(CT)
-    jsUKc = {}
-    if os.path.isfile("UpdateKey_Cloud.json"): #nhan tu AA khi revoke 
-        with open ("UpdateKey_Cloud.json", "r") as f:
-            jsUKc = json.load(f)
-        f.close()
+    jsUKc = {}    
+    with open ("updatekey_cloud.json", "r") as f:
+        jsUKc = json.load(f)
+    f.close()
     UKc = []
     UKc.append(jsUKc['UKc'][0])
     UKc.append(jsUKc['UKc'][1])

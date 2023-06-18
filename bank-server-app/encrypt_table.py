@@ -463,6 +463,7 @@ def encrypt_datarow(cursor, str_querry):   #cái này gửi lên cloud
         plaintext = ';'.join(list(map(str, row))).encode()
 
         key = groupObj.random(GT)
+        print("key_goc:", key)
         key_AES = groupObj.serialize(key)[:16]
         
         # print(f"plaintext: {plaintext}")

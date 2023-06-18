@@ -509,6 +509,7 @@ def decrypt_datarow(cursor, str_querry):
     for row in rows:
         ciphertext = base64.b64decode(row[0].encode())
         key = decrypt_content_key(row[1])
+        print ("key_user: ", key)
 
         key_AES = groupObj.serialize(key)[:16]
         plaintext = decrypt_AES_GCM(ciphertext, key_AES)
@@ -567,7 +568,7 @@ def decrypt_content_key(encrypted_key):
         f.close()
     GPP = deserialize_GPP(jsGPP)
     k = maabe.decrypt(GPP, encrypted_key, dec_userkey)
-    # print(k)
+    #print("k decrypted", k)
     
     return k
 

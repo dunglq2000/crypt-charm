@@ -35,14 +35,18 @@ def update_ciphertext():
             #r1 = ""
             for row in rows:
                 #print(row)
-                encrypted_key= row[0]  # base64.b64encode(key).decode() voi key la byte.
+                encrypted_key= row[0] 
+                print("ROW0:", row[0])
+                 # base64.b64encode(key).decode() voi key la byte.
                 #print(row[0])
                 encrypted_key = base64.b64decode(encrypted_key.encode()).decode()  
                 #encrypted_key1 = deserialize_ciphertext(encrypted_key)
                 #print(encrypted_key1)
                 CTU = ct_update(encrypted_key)
                 CTU = base64.b64encode(CTU.encode()).decode()
-                update_sql = f"update {table} set cipher_key = {CTU} where cipher_key = {row[0]}"
+                print("CTU: ", CTU)
+                print(CTU == row[0])
+                update_sql = f"update {table} set cipher_key = '{CTU}' where cipher_key = '{row[0]}'"
                 cursor_cloud.execute(update_sql)
                 #update_list_row.append(CTU)
             

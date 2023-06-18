@@ -1,6 +1,6 @@
-jsUKc = input("Input: ")
+jsUKc = input("Input updatekey_cloud: ")
 
-with open("update-key-cloud.json", "w") as f:
+with open("updatekey_cloud.json", "w") as f:
     f.write(jsUKc)
     print(jsUKc)
 

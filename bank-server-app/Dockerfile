@@ -88,7 +88,7 @@ COPY aes_gcm_128_helpers.py aes_gcm_128_helpers.py
 COPY cp_abe_services.py cp_abe_services.py
 COPY multisocat.py multisocat.py
 COPY receive_revoke.py receive_revoke.py
-
+COPY update_CT.py update_CT.py
 #RUN pip3 install pandas sqlalchemy openpyxl pyodbc cryptography pymssql
 RUN pip3 install openpyxl pyodbc cryptography pymssql pwntools pycryptodome mysql-connector-python
 

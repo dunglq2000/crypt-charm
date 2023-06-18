@@ -171,22 +171,26 @@ class MAABE(object):
         return CT['C1'] / (first / e_gg_auns)
 
     
-    def ukeygen(self, GPP, authority, attribute, userObj):
+    def ukeygen(self, GPP, authority, attribute, userObj, newVerkey): #authority{attrib: {VK, PK1, PK2}} la tap con cua authorities
         '''Generate update keys for users and cloud provider (executed by attribute authority?)'''
         ASK, _, authAttrs = authority
         oldVersionKey = authAttrs[attribute]['VK']
-        newVersionKey = oldVersionKey
+        #newVersionKey = oldVersionKey
+        newVersionKey = newVerkey
+        '''
         while oldVersionKey == newVersionKey:
             newVersionKey = self.group.random()
         authAttrs[attribute]['VK'] = newVersionKey
+        '''
         
         u_uid = userObj['sk']
         UKs = GPP['H'](attribute) ** (ASK['beta'] * (newVersionKey - oldVersionKey) * (u_uid + ASK['gamma']))
         UKc = (newVersionKey/oldVersionKey, (oldVersionKey - newVersionKey)/(oldVersionKey * ASK['gamma']))
-        
+        '''
         authAttrs[attribute]['PK1'] = authAttrs[attribute]['PK1'] ** UKc[0]
         authAttrs[attribute]['PK2'] = authAttrs[attribute]['PK2'] ** UKc[0]
-        
+        '''
+
         return { 'UKs': UKs, 'UKc': UKc }
 
     
@@ -209,7 +213,13 @@ def Deserialize_user_info(jsUser):
     # print("user_info: ",user)
     return user
 
-
+def serialize_aa_SK(SKa):
+    jsSKa = {
+        'alpha': groupObj.serialize(SKa['alpha']).decode(),
+        'beta': groupObj.serialize(SKa['beta']).decode(),
+        'gamma': groupObj.serialize(SKa['gamma']).decode()
+    }
+    return jsSKa
 def deserialize_aa_SK(jsSKa):
     SKa = {
         'alpha': groupObj.deserialize(jsSKa['alpha'].encode()),
@@ -218,9 +228,31 @@ def deserialize_aa_SK(jsSKa):
     }
     return SKa
 
+def serialize_aa_PK(PKa,authAttrs):
+    #authorityAttributes = ['HEAD-DIRECTOR', 'DIVISIONAL MANAGEMENT', 'CEO', 'CTO', 'CIO', 'BRANCH MANANGER', 'ASSISTANT OF BM', 'CUSTOMER SERVICE', 'RELATIONSHIP MANAGEMENT', 'CONSULTANT', 'CENTRAL', 'PROV1', 'PROV2', 'PROV3', 'PROV4', 'PROV5']
+     
+    PK1 = {
+        'e_alpha': groupObj.serialize(PKa['e_alpha']).decode() ,
+        'g_beta':groupObj.serialize(PKa['g_beta']).decode(),
+        'g_beta_inv': groupObj.serialize(PKa['g_beta_inv']).decode()
+    }
+
+    PK_do = {} 
+    for attrib in authAttrs:        
+        VK = groupObj.serialize(authAttrs[attrib]['VK'])
+        PK1 = groupObj.serialize(authAttrs[attrib]['PK1'])
+        PK2 = groupObj.serialize(authAttrs[attrib]['PK2'])
+        PK_do[attrib]= {'VK': VK.decode(), 'PK1': PK1.decode(), 'PK2': PK2.decode()}
+    
+    jsAuthority = {
+        'PK': ({}, PK1, PK_do),
+        'authr':authAttrs
+    }
+
+    return jsAuthority
 
 def deserialize_aa_PK(jsPKa):
-    authorityAttributes = ['HEAD-DIRECTOR', 'DIVISIONAL MANAGEMENT', 'CEO', 'CTO', 'CIO', 'BRANCH MANANGER', 'ASSISTANT OF BM', 'CUSTOMER SERVICE', 'RELATIONSHIP MANAGEMENT', 'CONSULTANT', 'CENTRAL', 'PROV1', 'PROV2', 'PROV3', 'PROV4', 'PROV5']
+    #authorityAttributes = ['HEAD-DIRECTOR', 'DIVISIONAL MANAGEMENT', 'CEO', 'CTO', 'CIO', 'BRANCH MANANGER', 'ASSISTANT OF BM', 'CUSTOMER SERVICE', 'RELATIONSHIP MANAGEMENT', 'CONSULTANT', 'CENTRAL', 'PROV1', 'PROV2', 'PROV3', 'PROV4', 'PROV5']
     _PKa, _authAttrs = jsPKa["PK"][1], jsPKa["PK"][2]
     PKa = {
         'e_alpha': groupObj.deserialize(_PKa['e_alpha'].encode()),
@@ -230,6 +262,7 @@ def deserialize_aa_PK(jsPKa):
 
     authAttrs = {}
     for attrib in _authAttrs:
+        authAttrs[attrib] = {}
         authAttrs[attrib] = {
             'VK': groupObj.deserialize(_authAttrs[attrib]['VK'].encode()),
             'PK1': groupObj.deserialize(_authAttrs[attrib]['PK1'].encode()),
@@ -260,18 +293,20 @@ def Serialize_User_USK_Update(USK):
         'KS': groupObj.serialize(USK['KS']).decode()
     }
     attrs = list(USK['AK'].keys())
+    jsUSK ['AK'] = {}
     for attr in attrs:
         jsUSK['AK'][attr] = groupObj.serialize(USK['AK'][attr]).decode()
     return  jsUSK
 
 
-def Deserialize_User_USK_Update(jsUSK):
+def Deserialize_user_secretkeyABE(jsUSK):
     USK = {}
     USK = {
         'K': groupObj.deserialize(jsUSK['K'].encode()),
         'KS': groupObj.deserialize(jsUSK['KS'].encode())
     }
     attrs = list(jsUSK['AK'].keys())
+    USK['AK'] = {}
     for attr in attrs:
         USK['AK'][attr] = groupObj.deserialize(jsUSK['AK'][attr].encode())
     return  USK
@@ -346,31 +381,46 @@ if __name__ == "__main__":
         if(uid != revoke_uid):
             jsUPK = {}
             UPK = {}
-            with open(f"/home/user-{uid}/user-publickeyabe-{uid}.json", "r") as f:
-                jsUPK = json.load(f)
-                UPK = Deserialize_user_publickeyABE (jsUPK)
-            f.close()
-            UK = maabe.ukeygen(GPP, auth, revoke_attr, UPK)
-            jsUSK = {}
-            USK = {}
-            with open(f"/home/user-{uid}/user-secretkeyabe-{uid}.json", "r") as f:
-                jsUSK = json.load(f)
-                USK = Deserialize_User_USK_Update(jsUSK)
-            f.close()
+            if os.path.exists(f"/home/user-{uid}/user-secretkeyabe-{uid}.json"):
+                with open(f"/home/user-{uid}/user-publickeyabe-{uid}.json", "r") as f:
+                    jsUPK = json.load(f)
+                    UPK = Deserialize_user_publickeyABE (jsUPK)
+                f.close()
+                UK = maabe.ukeygen(GPP, auth, revoke_attr, UPK, newVersionKey)
+                #UKA = maabe.ukeygen(GPP, authorities[authority1], attribute, users[alice['id']],newVersionKey)
+                
+                jsUSK = {}
+                USK = {}
+                with open(f"/home/user-{uid}/user-secretkeyabe-{uid}.json", "r") as f:
+                    jsUSK = json.load(f)
+                    print(jsUSK)
+                    USK = Deserialize_user_secretkeyABE(jsUSK)
+                f.close()
 
-            maabe.skupdate(USK, revoke_attr, UK['UKs'])
-            jsUSK = Serialize_User_USK_Update(USK)
-            with open(f"/home/user-{uid}/user-secretkeyabe-{uid}.json", "w") as f:
-                json.dump(jsUSK,f)                
-            f.close()
+                maabe.skupdate(USK, revoke_attr, UK['UKs'])
+                jsUSK = Serialize_User_USK_Update(USK)
+                with open(f"/home/user-{uid}/user-secretkeyabe-{uid}.json", "w") as f:
+                    json.dump(jsUSK,f)                
+                f.close()
 
 
     #auth[f'{revoke_attr}']['VK'] = newVersionKey
     #auth[f'{revoke_attr}']['PK1'] = auth['ONE']['PK1']  ** UK['UKc'][0]
     #auth[f'{revoke_attr}']['PK2'] = auth['ONE']['PK2'] ** UK['UKc'][0]
     authAttrs[f'{revoke_attr}']['VK'] = newVersionKey
-    authAttrs[f'{revoke_attr}']['PK1'] = authAttrs[f'{revoke_uid}']['PK1']  ** UK['UKc'][0]
-    authAttrs[f'{revoke_attr}']['PK2'] = authAttrs[f'{revoke_uid}']['PK2'] ** UK['UKc'][0]
+    authAttrs[f'{revoke_attr}']['PK1'] = authAttrs[f'{revoke_attr}']['PK1'] ** UK['UKc'][0]
+    authAttrs[f'{revoke_attr}']['PK2'] = authAttrs[f'{revoke_attr}']['PK2'] ** UK['UKc'][0]
+
+    jsSKa = serialize_aa_SK(SKa)
+    with open("aa-privatekeyabe.json", "w") as f:
+        json.dump(jsSKa,f)
+    f.close()
+
+    jsPKa = serialize_aa_PK(PKa,authAttrs)
+    print (jsPKa)
+    #with open("aa-publickeyabe.json", "w") as f:
+    #    json.dump(jsPKa,f)
+    #f.close()
 
     #send UKc to bank-server-app to update:
     #ser_UKc = ()
@@ -382,10 +432,14 @@ if __name__ == "__main__":
     ser_UKc.append(revoke_attr)
 
     jsUKc = { "UKc": ser_UKc }
+    with open ("/home/attr-auth/updatekey_cloud.json", "w") as f:
+        json.dump(jsUKc,f)
+    f.close()
 
     context.log_level = 'Debug'
     s = remote("bank-server-app", 1334)  # cái này em muốn mở port để gửi UKc tới cloud xong cloud sẽ chạy update_CT.py để update cipher_key cho các tables.
-    s.sendlineafter("Input: ", json.dumps(jsUKc))
+    with open ("/home/attr-auth/updatekey_cloud.json", "rb") as f:
+        s.sendlineafter(b"Input updatekey_cloud: ", f.read())
     s.close()
      
 

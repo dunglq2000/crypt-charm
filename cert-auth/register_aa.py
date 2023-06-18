@@ -365,8 +365,7 @@ if __name__ == '__main__':
 
         #gui cho AA uid va uPK, +verify code de xac thuc user
 
-        #chua lam phan gencert trong code nay, anh coi bo sung giup em nhe 
-
+        
 
 
     

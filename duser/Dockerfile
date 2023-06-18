@@ -68,7 +68,7 @@ RUN pip3 install openpyxl pyodbc cryptography pwntools pycryptodome mysql-connec
 #CMD ["socat", "-u", "FILE:\"/home/attr-auth/server-csr.pem\"", \
 #        "TCP-LISTEN:1338,reuseaddr,fork"]
 
-WORKDIR /home/attr-auth
+WORKDIR /home/duser
 COPY pki_helpers.py pki_helpers.py
 COPY generate_key.py generate_key.py
 COPY register_user.py register_user.py
