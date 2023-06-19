@@ -56,7 +56,7 @@ RUN echo 'source $HOME/.cargo/env' >> $HOME/.bashrc
 
 RUN python3 -m pip install --upgrade pip
 # RUN python3 -m pip install cryptography pwntools
-RUN pip3 install openpyxl pyodbc cryptography pwntools pycryptodome mysql-connector-python
+RUN pip3 install openpyxl pyodbc cryptography pwntools pycryptodome mysql-connector-python flask python-dotenv
 
 #COPY pki_helpers.py /home/attr-auth/pki_helpers.py
 #COPY keygen.py /home/attr-auth/keygen.py
@@ -75,7 +75,11 @@ COPY register_user.py register_user.py
 COPY decrypt_table.py decrypt_table.py
 COPY aes_gcm_128_helpers.py aes_gcm_128_helpers.py
 COPY cp_abe_services.py cp_abe_services.py
+COPY webapp.py webapp.py
+COPY templates templates
 
 RUN python3 generate_key.py
 
-CMD socat EXEC:"cat user-csr.pem",stderr TCP-LISTEN:1339,fork,reuseaddr
+EXPOSE 5000
+#CMD socat EXEC:"cat user-csr.pem",stderr TCP-LISTEN:1339,fork,reuseaddr
+#CMD python3 webapp.py

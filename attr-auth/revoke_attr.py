@@ -413,7 +413,7 @@ if __name__ == "__main__":
 
     jsSKa = serialize_aa_SK(SKa)
     with open("aa-privatekeyabe.json", "w") as f:
-        json.dump(jsSKa,f)
+        json.dump(jsSKa, f)
     f.close()
 
     jsPKa = serialize_aa_PK(PKa,authAttrs)

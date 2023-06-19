@@ -518,7 +518,7 @@ config = {
 }                           
 
 # Construct connection string
-
+'''
 try:
     conn = mysql.connector.connect(**config)
     print("Connection established")
@@ -570,7 +570,7 @@ else:
 
 
     #insert and enc to send to cloud
-    '''
+    
     table = input("Enter table: ")
     values = ()
     if table == 'Bank':
@@ -599,9 +599,9 @@ else:
     '''
 
     # dong ket noi toi cloud    
-    conn.commit()
-    cursor_cloud.close()
-    conn.close()
+    #conn.commit()
+    #cursor_cloud.close()
+    #conn.close()
 
 cursor_db.close()
 conn_db.close()

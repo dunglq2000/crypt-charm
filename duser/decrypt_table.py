@@ -397,7 +397,7 @@ if not os.path.isfile (f"user-info-{uid}.json"):   # file nay gui toi AA
     f.close()
 
 # querry abe public key from AA neu node nay la owner (update: owner duoc quy ve thang bank-server-app)
-
+'''
 context.log_level = 'Debug'     
 r = remote("attr-auth", 2000, ssl=True)
 
@@ -405,6 +405,7 @@ jsAuth = json.loads(r.recvline().strip().decode())
 authority_enc = Deserialize_User_Pkey_AA(jsAuth)
 
 r.close()
+'''
 
 '''
 # nhan publickey cua AA de encrypt:
@@ -509,11 +510,11 @@ def decrypt_datarow(cursor, str_querry):
     for row in rows:
         ciphertext = base64.b64decode(row[0].encode())
         key = decrypt_content_key(row[1])
-        print ("key_user: ", key)
+        #print ("key_user: ", key)
 
         key_AES = groupObj.serialize(key)[:16]
         plaintext = decrypt_AES_GCM(ciphertext, key_AES)
-        print(plaintext.decode().split(';'))
+        plaintext = plaintext.decode().split(';')
         dec_data.append(plaintext)
 
     return dec_data
@@ -581,7 +582,7 @@ config = {
 }                           
 
 # Construct connection string
-
+'''
 try:
     conn = mysql.connector.connect(**config)
     print("Connection established")
@@ -597,7 +598,7 @@ else:
     
     dec_data = decrypt_datarow(cursor_cloud, "SELECT * FROM Bank")
 
-    '''
+    
     # Drop previous table of same name if one exists
 
     cursor_cloud.execute("DROP TABLE IF EXISTS TransactionLog;")
@@ -638,7 +639,7 @@ else:
     '''
 
     #insert and enc to send to cloud
-    '''
+'''
     table = input("Enter table: ")
     values = ()
     if table == 'Bank':
@@ -667,12 +668,11 @@ else:
     '''
 
     # dong ket noi toi cloud    
-    conn.commit()
-    cursor_cloud.close()
-    conn.close()
+    #conn.commit()
+    #cursor_cloud.close()
+    #conn.close()
 
 #cursor_db.close()
 #conn_db.close()
 
-#Phần này để kết nối với database lấy data raw xử lý 
-
+#Phần này để kết nối với database lấy data raw xử lý

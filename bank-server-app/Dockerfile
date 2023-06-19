@@ -89,10 +89,14 @@ COPY cp_abe_services.py cp_abe_services.py
 COPY multisocat.py multisocat.py
 COPY receive_revoke.py receive_revoke.py
 COPY update_CT.py update_CT.py
+COPY webapp.py webapp.py
+COPY templates templates
 #RUN pip3 install pandas sqlalchemy openpyxl pyodbc cryptography pymssql
-RUN pip3 install openpyxl pyodbc cryptography pymssql pwntools pycryptodome mysql-connector-python
+RUN pip3 install openpyxl pyodbc cryptography pymssql pwntools pycryptodome mysql-connector-python flask python-dotenv
 
 RUN python3 generate_key.py
+
+EXPOSE 5000
 
 #RUN python3 read_excel2.py
 CMD python3 multisocat.py

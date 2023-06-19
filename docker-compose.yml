@@ -11,6 +11,10 @@ services:
 
   duser:
     build: duser
+    ports:
+      - "5001:5001"
+    stdin_open: true
+    tty: true
 
   #cloud:
   #  build: cloud
@@ -51,3 +55,5 @@ services:
     depends_on: [cert-auth]
     stdin_open: true
     tty: true
+    ports:
+      - "5000:5000"
