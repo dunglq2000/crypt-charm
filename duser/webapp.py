@@ -1,6 +1,8 @@
-from flask import Flask, render_template, request
-from decrypt_table import decrypt_datarow
+from flask import Flask, render_template, request, redirect
+from decrypt_table import decrypt_datarow, get_key
 import mysql.connector
+from register_user import register_user
+import os
 
 
 app = Flask(__name__)
@@ -32,13 +34,30 @@ cursor_cloud = conn.cursor()
 @app.route("/", methods = [ 'GET', 'POST' ])
 def main_page():
     if request.method == 'POST':
+        get_key()
         table = request.form.get("tables")
         dec_data = decrypt_datarow(cursor_cloud, f"SELECT * FROM {table}")
         conn.commit()
 
         return render_template("index.html", rows=[list(row) for row in dec_data])
     else:
-        return render_template("index.html", rows=None)
+        if os.path.isfile("uid"):
+            return render_template("index.html", uid = open("uid").read())
+        else:
+            #return render_template("index.html", rows=None)
+            return redirect("/register")
+
+
+@app.route("/register", methods = [ "GET", "POST" ])
+def register():
+    if request.method == "POST":
+        register_user()
+        return redirect("/")
+    else:
+        with open("user-csr.pem") as f:
+            csr = f.read()
+        f.close()
+        return render_template("register_user.html", csr = csr)
 
 
 if __name__ == "__main__":

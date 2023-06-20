@@ -355,110 +355,113 @@ with open(f"user-public-key-{uid}.pem", "rb") as f:
         r.sendlineafter(b"Input: ", line)
 '''
 
-
-# print("USER NODE: ")
 groupObj = PairingGroup('SS512')
 maabe = MAABE(groupObj=groupObj)
-GPP = {}
-user1_private_CA = {}
-# nhan GPP
-if os.path.isfile("global-params.json"): # nhan tu CA
-    jsGPP = {}
-    with open ("global-params.json", "r") as f:
-        jsGPP = json.load(f)
-    f.close()
-    GPP = Deserialize_GPP(jsGPP)
-    
-uid = open('uid').read()
-
-# Nhan usk_ca
-if os.path.isfile(f"user-privatekeyabe-{uid}.json"):  # nhan tu CA de decrypt
-    jsU_PR = {}
-    with open(f"user-privatekeyabe-{uid}.json", "r") as f:
-        jsU_PR = json.load(f)
-    f.close()
-    user1_private_CA = Deserialize_User_Skey_CA(jsU_PR)
-
-
-#list luu tap thuoc tinh cua user:
-user_attributes = ["HEAD-DIRECTOR", "CENTRAL", "PROV5"]    # vi du nhu vay   
-#print (len(user_attributes))
-
-#send file user info
-if not os.path.isfile (f"user-info-{uid}.json"):   # file nay gui toi AA
-    jsUser = {} 
-    attr_dict = {}
-    jsUser['uid'] = uid # user1_private_CA['uid'] 
-    attr_dict = user_attributes
-    jsUser['attributes'] = attr_dict
-    # print(f"user-info-{uid}: {jsUser}")
-    with open (f"user_info-{uid}.json", "w") as f:
-        json.dump(jsUser, f)
-    f.close()
-
-# querry abe public key from AA neu node nay la owner (update: owner duoc quy ve thang bank-server-app)
-'''
-context.log_level = 'Debug'     
-r = remote("attr-auth", 2000, ssl=True)
-
-jsAuth = json.loads(r.recvline().strip().decode())
-authority_enc = Deserialize_User_Pkey_AA(jsAuth)
-
-r.close()
-'''
-
-'''
-# nhan publickey cua AA de encrypt:
-jsAuth = {}
-if os.path.isfile("Authority_enc.json"):
-    with open("Authority_enc.json", "r") as f:
-        jsAuth = json.load(f)
-        print("JSON au: ",jsAuth)
-    f.close()
-
-'''
-
-# Test encryption
-'''
-k = groupObj.random(GT)
-
-policy_str = '((HEAD-DIRECTOR or CIO) and (CENTRAL or PROV5))'
-
-CT = maabe.encrypt(GPP, policy_str, k, authority_enc)
-
-print("CT: ", CT)
-'''
-
-
-r = remote("attr-auth", 2001, ssl=True)    # request SK de decrypt
-
-r.sendlineafter(b"uid: ", uid.encode())
-
-with open(f"user-info-{uid}.json") as f:
-    user_info = f.read()
-f.close()
-
-r.sendlineafter(b"user_info: ", user_info.encode())
-jsU = json.loads(user_info)
-
-user_secret_abe = r.recvline().strip().decode()
-
-jsUSK = json.loads(user_secret_abe)
-user_attributes = jsU['attributes']
-
-USK = Deserialize_USK(jsUSK, user_attributes)
 dec_userkey = {}
-dec_userkey['uid'] = uid # user1_private_CA['uid']
-dec_userkey['authoritySecretKeys'] = USK
-dec_userkey['keys'] = (user1_private_CA['uSK'][0],user1_private_CA['uSK'][1])
-# print("dec_userkey: ", dec_userkey)
-# print ("k: ", k)
-# PT1 = maabe.decrypt(GPP, CT, dec_userkey)
-# print ("PT1: ", PT1)
-#jsAuth = json.loads(r.recvline().strip().decode())
-#authority_dec = Deserialize_User_Skey_AA(jsAuth)
 
-r.close()
+
+def get_key():
+    # print("USER NODE: ")
+    GPP = {}
+    user1_private_CA = {}
+    # nhan GPP
+    if os.path.isfile("global-params.json"): # nhan tu CA
+        jsGPP = {}
+        with open ("global-params.json", "r") as f:
+            jsGPP = json.load(f)
+        f.close()
+        GPP = Deserialize_GPP(jsGPP)
+        
+    uid = open('uid').read()
+
+    # Nhan usk_ca
+    if os.path.isfile(f"user-privatekeyabe-{uid}.json"):  # nhan tu CA de decrypt
+        jsU_PR = {}
+        with open(f"user-privatekeyabe-{uid}.json", "r") as f:
+            jsU_PR = json.load(f)
+        f.close()
+        user1_private_CA = Deserialize_User_Skey_CA(jsU_PR)
+
+
+    #list luu tap thuoc tinh cua user:
+    user_attributes = ["HEAD-DIRECTOR", "CENTRAL", "PROV5"]    # vi du nhu vay   
+    #print (len(user_attributes))
+
+    #send file user info
+    if not os.path.isfile (f"user-info-{uid}.json"):   # file nay gui toi AA
+        jsUser = {} 
+        attr_dict = {}
+        jsUser['uid'] = uid # user1_private_CA['uid'] 
+        attr_dict = user_attributes
+        jsUser['attributes'] = attr_dict
+        # print(f"user-info-{uid}: {jsUser}")
+        with open (f"user_info-{uid}.json", "w") as f:
+            json.dump(jsUser, f)
+        f.close()
+
+    # querry abe public key from AA neu node nay la owner (update: owner duoc quy ve thang bank-server-app)
+    '''
+    context.log_level = 'Debug'     
+    r = remote("attr-auth", 2000, ssl=True)
+
+    jsAuth = json.loads(r.recvline().strip().decode())
+    authority_enc = Deserialize_User_Pkey_AA(jsAuth)
+
+    r.close()
+    '''
+
+    '''
+    # nhan publickey cua AA de encrypt:
+    jsAuth = {}
+    if os.path.isfile("Authority_enc.json"):
+        with open("Authority_enc.json", "r") as f:
+            jsAuth = json.load(f)
+            print("JSON au: ",jsAuth)
+        f.close()
+
+    '''
+
+    # Test encryption
+    '''
+    k = groupObj.random(GT)
+
+    policy_str = '((HEAD-DIRECTOR or CIO) and (CENTRAL or PROV5))'
+
+    CT = maabe.encrypt(GPP, policy_str, k, authority_enc)
+
+    print("CT: ", CT)
+    '''
+
+
+    r = remote("attr-auth", 2001, ssl=True)    # request SK de decrypt
+
+    r.sendlineafter(b"uid: ", uid.encode())
+
+    with open(f"user-info-{uid}.json") as f:
+        user_info = f.read()
+    f.close()
+
+    r.sendlineafter(b"user_info: ", user_info.encode())
+    jsU = json.loads(user_info)
+
+    user_secret_abe = r.recvline().strip().decode()
+
+    jsUSK = json.loads(user_secret_abe)
+    user_attributes = jsU['attributes']
+
+    USK = Deserialize_USK(jsUSK, user_attributes)
+    #dec_userkey = {}
+    dec_userkey['uid'] = uid # user1_private_CA['uid']
+    dec_userkey['authoritySecretKeys'] = USK
+    dec_userkey['keys'] = (user1_private_CA['uSK'][0],user1_private_CA['uSK'][1])
+    # print("dec_userkey: ", dec_userkey)
+    # print ("k: ", k)
+    # PT1 = maabe.decrypt(GPP, CT, dec_userkey)
+    # print ("PT1: ", PT1)
+    #jsAuth = json.loads(r.recvline().strip().decode())
+    #authority_dec = Deserialize_User_Skey_AA(jsAuth)
+
+    r.close()
 
 
 from aes_gcm_128_helpers import decrypt_AES_GCM
@@ -574,6 +577,7 @@ def decrypt_content_key(encrypted_key):
     return k
 
 
+'''
 config = {
     'host':'democrypto.mysql.database.azure.com',
     'user':'demo',
@@ -582,7 +586,7 @@ config = {
 }                           
 
 # Construct connection string
-'''
+
 try:
     conn = mysql.connector.connect(**config)
     print("Connection established")
