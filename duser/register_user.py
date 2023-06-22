@@ -5,7 +5,7 @@ import os
 
 context.log_level = 'Debug'
 
-def register_user():
+def register_user(user_attributes):
     #send log 
     jsLog = {}
     jsLog = {'id': 'duser-new', 'log': 'register to CA to request uid and cert.'}
@@ -47,8 +47,26 @@ def register_user():
 
     abe_private_key = keys[i+1]
 
-    with open("uid", "w") as f:
+    with open("uid", "a") as f:
         f.write(uid)
+    f.close()
+
+    # Copy PEM private key
+    with open(f"user-private-key.pem") as f:
+        private_key = f.read()
+    f.close()
+
+    with open(f"user-private-key-{uid}.pem") as f:
+        f.write(private_key)
+    f.close()
+
+    # Copy CSR
+    with open("user-csr.pem") as f:
+        csr = f.read()
+    f.close()
+
+    with open(f"user-csr-{uid}.pem", "w") as f:
+        f.write(csr)
     f.close()
 
     with open(f"global-params.json", "w") as f:
@@ -64,7 +82,7 @@ def register_user():
     f.close()
 
     #list luu tap thuoc tinh cua user:
-    user_attributes = ["HEAD-DIRECTOR", "CENTRAL", "PROV5"]    # vi du nhu vay   
+    #user_attributes = ["HEAD-DIRECTOR", "CENTRAL", "PROV5"]    # vi du nhu vay   
     #print (len(user_attributes))
 
     #send file user info
@@ -87,3 +105,5 @@ def register_user():
         s.sendlineafter(b"uid: ", uid.encode())
         s.sendlineafter(b"attributes: ", data.encode())
     s.close()
+
+    return uid

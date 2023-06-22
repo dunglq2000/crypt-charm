@@ -7,6 +7,7 @@ import os
 
 app = Flask(__name__)
 
+''''
 config = {
     'host':'democrypto.mysql.database.azure.com',
     'user':'demo',
@@ -30,39 +31,42 @@ except mysql.connector.Error as err:
 #    cursor_cloud = conn.cursor()
 
 cursor_cloud = conn.cursor()    
+'''
 
-@app.route("/", methods = [ 'GET', 'POST' ])
-def main_page():
-    if request.method == 'POST':
-        get_key()
-        table = request.form.get("tables")
-        dec_data = decrypt_datarow(cursor_cloud, f"SELECT * FROM {table}")
-        conn.commit()
-
-        return render_template("index.html", rows=[list(row) for row in dec_data])
-    else:
-        if os.path.isfile("uid"):
-            return render_template("index.html", uid = open("uid").read())
-        else:
-            #return render_template("index.html", rows=None)
-            return redirect("/register")
+users = {}
 
 
-@app.route("/register", methods = [ "GET", "POST" ])
-def register():
+def setup():
+    user1 = register_user(["HEAD-DIRECTOR", "CENTRAL", "PROV5"])
+    user2 = register_user(["HEAD-DIRECTOR", "CIO"])
+    users['admin'] = user1
+    users['user'] = user2
+
+
+@app.route("/", methods = ["GET", "POST"])
+def homepage():
     if request.method == "POST":
-        register_user()
-        return redirect("/")
-    else:
-        with open("user-csr.pem") as f:
-            csr = f.read()
-        f.close()
-        return render_template("register_user.html", csr = csr)
+        username = request.form.get("username")
+        password = request.form.get("password")
+        if username == "admin" and password == "admin":
+            redirect(f"/main/{users['admin']}")
+    return render_template("index.html")
+
+
+@app.route("/main/<uid>")
+def userpage(uid):
+    if uid == users['admin']:
+        attrs = ["HEAD-DIRECTOR", "CENTRAL", "PROV5"]
+    user = {
+        'uid': uid,
+        'attrs': attrs
+    }
+
+    return render_template("userpage.html", user = user)
 
 
 if __name__ == "__main__":
+    setup()
     app.run(debug=True, host='0.0.0.0', port=5001)
-    #cursor_db.close()
-    #conn_db.close()
-    conn.close()
-    cursor_cloud.close()
+    #conn.close()
+    #cursor_cloud.close()

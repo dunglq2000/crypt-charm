@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+
+<title>Welcome, {{ user['uid'] }}</title>
+
+<ol>
+    {% for attr in user['attrs'] %}
+    <li>{{ attr }}</li>
+    {% endfor %}
+</ol>
+
