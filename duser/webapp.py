@@ -54,10 +54,10 @@ def register():
         register_user()
         return redirect("/")
     else:
-        with open("user-csr.pem") as f:
-            csr = f.read()
+        with open("user-csr.pem", "rb") as f:
+            data = f.read().split(b'\n')
         f.close()
-        return render_template("register_user.html", csr = csr)
+        return render_template("register_user.html", csr = data)
 
 
 if __name__ == "__main__":
