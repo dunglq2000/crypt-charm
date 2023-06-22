@@ -47,12 +47,12 @@ else:
 
     print("Finished dropping table (if existed).")
     #Create table
-    cursor_cloud.execute("create table if not exists Bank (cipher_data varchar(200), cipher_key varchar(4096));")
-    cursor_cloud.execute("create table if not exists Customer (cipher_data varchar(400), cipher_key varchar(4096));")
-    cursor_cloud.execute("create table if not exists Branch (cipher_data varchar(200), cipher_key varchar(4096));")
-    cursor_cloud.execute("create table if not exists Account (cipher_data varchar(200), cipher_key varchar(4096));")
-    cursor_cloud.execute("create table if not exists Card (cipher_data varchar(200), cipher_key varchar(4096))")
-    cursor_cloud.execute("create table if not exists TransactionLog (cipher_data varchar(200), cipher_key varchar(4096));")
+    cursor_cloud.execute("create table if not exists Bank (cipher_bankid varchar(100), cipher_bankname varchar(100), cipher_addr varchar(100), cipher_key varchar(4096));")
+    cursor_cloud.execute("create table if not exists Customer (cipher_cusid varchar(200), cipher_cusname varchar(200), cipher_sex varchar(200), cipher_dob varchar(200), cipher_socialID varchar(200), cipher_email varchar(400), cipher_addr varchar(400),cipher_key varchar(4096));")
+    cursor_cloud.execute("create table if not exists Branch (cipher_branchid varchar(100), cipher_branchname varchar(100), cipher_addr varchar(100), cipher_bankid varchar(100), cipher_key varchar(4096));")
+    cursor_cloud.execute("create table if not exists Account (cipher_accid varchar(100), cipher_accusrname varchar(100), cipher_accpass varchar(100), cipher_dopen varchar(100), cipher_ttmoney varchar(100), cipher_dvt varchar(100), cipher_cusid varchar(100), cipher_branchid varchar (100), cipher_key varchar(4096));")
+    cursor_cloud.execute("create table if not exists Card (cipher_cardid varchar(100), cipher_start_day varchar(100), cipher_expire_day varchar(100), cipher_type varchar(100), cipher_cusid varchar(100), cipher_accid varchar(100), cipher_branchid varchar(100), cipher_key varchar(4096));")
+    cursor_cloud.execute("create table if not exists TransactionLog (cipher_transid varchar(100), cipher_cardid varchar(100), cipher_moneytrans varchar(100), cipher_moneybalance varchar(100), cipher_content_trans varchar (200), cipher_recv_bank varchar(100), cipher_recv_acc varchar(100), cipher_date_trans varchar(100), cipher_time_trans varchar(100), cipher_dvt varchar(100), cipher_key varchar(4096));")
     
 
 
@@ -61,8 +61,35 @@ def main_page():
     if request.method == 'POST':
         table = request.form.get("tables")
         enc_data = encrypt_datarow(cursor_db, f"select * from {table}")
+        '''
         for i in range (0, len(enc_data)):
             cursor_cloud.execute("INSERT INTO %s (cipher_data, cipher_key) VALUES ('%s', '%s');" % (table, enc_data[i][0], enc_data[i][1]))
+        conn.commit()
+        '''
+        '''
+        if table == 'Bank':
+            for i in range (0, len(enc_data)):                
+                cursor_cloud.execute("INSERT INTO %s (cipher_bankid, cipher_bankname,cipher_addr,cipher_key) VALUES ('%s', '%s', '%s', '%s');" % (table, enc_data[i][0], enc_data[i][1], enc_data[i][2], enc_data[i][3]))
+
+        if table == 'Customer':
+            for i in range (0, len(enc_data)):                
+                cursor_cloud.execute("INSERT INTO %s (cipher_bankid, cipher_bankname,cipher_addr,cipher_key) VALUES ('%s', '%s', '%s', '%s');" % (table, enc_data[i][0], enc_data[i][1], enc_data[i][2], enc_data[i][3]))
+        '''
+        sql_statement = ""
+        if table=='Bank':
+            sql_statement = f"INSERT INTO {table} (cipher_bankid, cipher_bankname,cipher_addr,cipher_key)  VALUES (%s, %s, %s, %s);"
+        elif table == 'Customer':
+            sql_statement = f"INSERT INTO {table} (cipher_cusid, cipher_cusname,cipher_sex,cipher_dob,cipher_socialID,cipher_email,cipher_addr,cipher_key)  VALUES (%s, %s, %s, %s, %s, %s, %s, %s);"
+        elif table == 'Branch':
+            sql_statement = f"INSERT INTO {table} (cipher_branchid, cipher_branchname,cipher_addr,cipher_bankid,cipher_key)  VALUES (%s, %s, %s, %s, %s);"
+        elif table == 'Account':
+            sql_statement = f"INSERT INTO {table} (cipher_accid, cipher_accusrname,cipher_accpass,cipher_dopen,cipher_ttmoney,cipher_dvt,cipher_cusid,cipher_branchid,cipher_key)  VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s);"
+        elif table == 'Card':
+            sql_statement = f"INSERT INTO {table} (cipher_cardid, cipher_start_day,cipher_expire_day,cipher_type,cipher_cusid,cipher_accid,cipher_cusid,cipher_branchid,cipher_key)  VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s);"
+        else:
+            sql_statement = f"INSERT INTO {table} (cipher_transid, cipher_cardid,cipher_moneytrans,cipher_moneybalance,cipher_content_trans,cipher_recv_bank,cipher_recv_acc,cipher_date_trans,cipher_time_trans,cipher_dvt,cipher_key)  VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);"
+
+        cursor_cloud.executemany(sql_statement,enc_data)
         conn.commit()
 
         return f'Successfully encrypted table {table}!!!!'

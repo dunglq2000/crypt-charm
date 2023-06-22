@@ -449,36 +449,41 @@ def encrypt_datarow(cursor, str_querry):   #cái này gửi lên cloud
     cursor.execute(str_querry)
     rows = cursor.fetchall()
     enc_data = []
+    
     for row in rows:
         #get data in 1 row of rows
-        '''
-        plaintext = ""
-        for index in range(len(row)):
-            if(index == len(row)-1):
-                plaintext += str(row[index])
-            else:
-                plaintext += str(row[index])+'\x00'
-        '''
-
-        plaintext = ';'.join(list(map(str, row))).encode()
-
+        my_tuple = ()
+        #plaintext = ""
         key = groupObj.random(GT)
         print("key_goc:", key)
         key_AES = groupObj.serialize(key)[:16]
-        
+        policy_str = '((HEAD-DIRECTOR or CIO) and (CENTRAL or PROV5))'
+        for i in range(len(row)):
+            ret_ciphertext = encrypt_AES_GCM(str(row[i]).encode(), key_AES) # <byte>
+            b64_ret_ciphertext = base64.b64encode(ret_ciphertext) # <byte> of b64
+            b64_ret_ciphertext = b64_ret_ciphertext.decode() # string
+            my_tuple += (b64_ret_ciphertext,)
+
+        encrypted_key = encrypt_content_key(key, policy_str)
+        b64_encrypted_key = base64.b64encode(encrypted_key.encode()).decode()
+        my_tuple += (b64_encrypted_key,)
+        enc_data.append(my_tuple)
+       
+        #plaintext = ';'.join(list(map(str, row))).encode()
         # print(f"plaintext: {plaintext}")
         # print(f"key: {key_AES}")
+        
 
-        policy_str = '((HEAD-DIRECTOR or CIO) and (CENTRAL or PROV5))'
+        
         #send key <pairing group> to Encrypt(content key)
-        encrypted_key = encrypt_content_key(key, policy_str)
-        ret_ciphertext = encrypt_AES_GCM(plaintext, key_AES) # <byte>
+        
         #convert ret_cipher to base64 from bytes
+        '''
         b64_ret_ciphertext = base64.b64encode(ret_ciphertext) # <byte> of b64
         b64_ret_ciphertext = b64_ret_ciphertext.decode() # string
         b64_encrypted_key = base64.b64encode(encrypted_key.encode()).decode()
         my_tuple = (b64_ret_ciphertext, b64_encrypted_key) # (ciphertext, enc(content k) )
-        enc_data.append(my_tuple)
+        '''
 
     return enc_data
 

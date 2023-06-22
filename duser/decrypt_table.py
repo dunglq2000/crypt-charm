@@ -511,6 +511,15 @@ def decrypt_datarow(cursor, str_querry):
     dec_data = []
 
     for row in rows:
+        my_list = []
+        key = decrypt_content_key(row[len(row)-1])
+        key_AES = groupObj.serialize(key)[:16]
+        for i in range(len(row)-1):
+            ciphertext = base64.b64decode(row[i].encode())
+            plaintext = decrypt_AES_GCM(ciphertext, key_AES)
+            my_tuple+= (plaintext.decode(),)
+
+        '''
         ciphertext = base64.b64decode(row[0].encode())
         key = decrypt_content_key(row[1])
         #print ("key_user: ", key)
@@ -518,7 +527,8 @@ def decrypt_datarow(cursor, str_querry):
         key_AES = groupObj.serialize(key)[:16]
         plaintext = decrypt_AES_GCM(ciphertext, key_AES)
         plaintext = plaintext.decode().split(';')
-        dec_data.append(plaintext)
+        '''
+        dec_data.append(my_tuple)
 
     return dec_data
 
