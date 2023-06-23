@@ -319,6 +319,14 @@ if __name__ == '__main__':
             for line in lines:
                 print(line)
         f.close()
+
+        #send ca.pem
+        with open(f"/home/cert-auth/ca-public-key.pem", "r") as f:
+            lines = [line.strip() for line in f.readlines()]
+            for line in lines:
+                print(line)
+        f.close()
+
        
         #send log 
         jsLog = {}

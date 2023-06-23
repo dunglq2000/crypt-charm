@@ -36,14 +36,19 @@ while True:
 GPP = keys[0]
 
 public_key = []
+ca_public_key = []
 
 i = 1
 
 while "END CERTIFICATE" not in keys[i]:
     public_key.append(keys[i])
     i += 1
-
-public_key.append(keys[i])
+public_key.append(keys[i])    
+i += 1
+while "END CERTIFICATE" not in keys[i]:
+    ca_public_key.append(keys[i])
+    i += 1
+ca_public_key.append(keys[i])
 
 with open("aid", "w") as f:
     f.write(aid)
@@ -55,6 +60,10 @@ f.close()
 
 with open(f"aa-public-key-{aid}.pem", "w") as f:
     f.write("\n".join(public_key) + "\n")
+f.close()
+
+with open(f"ca-public-key.pem", "w") as f:
+    f.write("\n".join(ca_public_key) + "\n")
 f.close()
 
 s.close()
