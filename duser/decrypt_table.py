@@ -357,10 +357,11 @@ with open(f"user-public-key-{uid}.pem", "rb") as f:
 
 groupObj = PairingGroup('SS512')
 maabe = MAABE(groupObj=groupObj)
+
 dec_userkey = {}
 
 
-def get_key():
+def get_key(uid):
     # print("USER NODE: ")
     GPP = {}
     user1_private_CA = {}
@@ -372,7 +373,7 @@ def get_key():
         f.close()
         GPP = Deserialize_GPP(jsGPP)
         
-    uid = open('uid').read()
+    #uid = open('uid').read()
 
     # Nhan usk_ca
     if os.path.isfile(f"user-privatekeyabe-{uid}.json"):  # nhan tu CA de decrypt
@@ -511,7 +512,7 @@ def decrypt_datarow(cursor, str_querry):
     dec_data = []
 
     for row in rows:
-        my_list = []
+        my_tuple = []
         key = decrypt_content_key(row[len(row)-1])
         key_AES = groupObj.serialize(key)[:16]
         for i in range(len(row)-1):

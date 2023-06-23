@@ -56,7 +56,7 @@ def register_user(user_attributes):
         private_key = f.read()
     f.close()
 
-    with open(f"user-private-key-{uid}.pem") as f:
+    with open(f"user-private-key-{uid}.pem", "w") as f:
         f.write(private_key)
     f.close()
 

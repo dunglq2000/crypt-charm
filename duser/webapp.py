@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect
+from flask import Flask, render_template, request, redirect, url_for
 from decrypt_table import decrypt_datarow, get_key
 import mysql.connector
 from register_user import register_user
@@ -7,7 +7,7 @@ import os
 
 app = Flask(__name__)
 
-''''
+
 config = {
     'host':'democrypto.mysql.database.azure.com',
     'user':'demo',
@@ -31,7 +31,7 @@ except mysql.connector.Error as err:
 #    cursor_cloud = conn.cursor()
 
 cursor_cloud = conn.cursor()    
-'''
+
 
 users = {}
 
@@ -49,20 +49,37 @@ def homepage():
         username = request.form.get("username")
         password = request.form.get("password")
         if username == "admin" and password == "admin":
-            redirect(f"/main/{users['admin']}")
+            return redirect(url_for("userpage", uid = users["admin"]))
+        elif username == "user" and password == "user":
+            return redirect(url_for("userpage", uid = users["user"]))
     return render_template("index.html")
 
 
-@app.route("/main/<uid>")
+@app.route("/userpage/<uid>", methods = ["GET", "POST"])
 def userpage(uid):
     if uid == users['admin']:
         attrs = ["HEAD-DIRECTOR", "CENTRAL", "PROV5"]
+    elif uid == users["user"]:
+        attrs = ["HEAD-DIRECTOR", "CIO"]
     user = {
         'uid': uid,
         'attrs': attrs
     }
 
+    if request.method == "POST":
+        table = request.form.get("tables")
+        return redirect(url_for("viewtable", uid = uid, table = table))
+    
     return render_template("userpage.html", user = user)
+
+
+@app.route("/userpage/<uid>/<table>")
+def viewtable(uid, table):
+    get_key(uid)
+    dec_data = decrypt_datarow(cursor_cloud, f"SELECT * FROM {table}")
+    conn.commit()
+    
+    return render_template("viewtable.html", rows = [list(row) for row in dec_data])
 
 
 if __name__ == "__main__":
