@@ -1,0 +1,436 @@
+<!doctype html>
+<html class="no-js" lang="vi" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Tìm Kiếm" href="../search.html"><link rel="next" title="Mã hóa dựa trên thuộc tính" href="cp-abe.html"><link rel="prev" title="Lý thuyết" href="index.html">
+
+    <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
+        <title>Kiến thức nền tảng - crypt-charm</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystyles.css?v=ca48935a" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f8f8f8;
+  --color-code-foreground: black;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">crypt-charm</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">crypt-charm</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Tìm Kiếm" name="q" aria-label="Tìm Kiếm">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Nội dung</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../gioi-thieu.html">Giới thiệu</a></li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Lý thuyết</a><input aria-label="Toggle navigation of Lý thuyết" checked="" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Kiến thức nền tảng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cp-abe.html">Mã hóa dựa trên thuộc tính</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dac-macs.html">Lược đồ DAC-MACS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ma-hoa-lai.html">Mã hóa lai</a></li>
+</ul>
+</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../he-thong/index.html">Hệ thống</a><input aria-label="Toggle navigation of Hệ thống" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../he-thong/kien-truc.html">Kiến trúc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../he-thong/giao-thuc.html">Giao thức giữa các node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../he-thong/cau-truc-ma-nguon.html">Cấu trúc mã nguồn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../he-thong/kiem-thu.html">Kiểm thử</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../he-thong/bao-mat.html">Các vấn đề bảo mật</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">Tài liệu API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tham-khao.html">Tài liệu tham khảo</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          
+
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="kien-thuc-nen-tang">
+<h1>Kiến thức nền tảng<a class="headerlink" href="#kien-thuc-nen-tang" title="Link to this heading">¶</a></h1>
+<section id="anh-xa-song-tuyen-tinh">
+<h2>Ánh xạ song tuyến tính<a class="headerlink" href="#anh-xa-song-tuyen-tinh" title="Link to this heading">¶</a></h2>
+<div class="proof definition admonition" id="def-pairing">
+<p class="admonition-title"><span class="caption-number">Định nghĩa 1 </span> (Ánh xạ song tuyến tính)</p>
+<section class="definition-content" id="proof-content">
+<p>Cho <span class="math notranslate nohighlight">\(\GG\)</span> và <span class="math notranslate nohighlight">\(\GT\)</span> là hai nhóm cyclic cấp nguyên tố <span class="math notranslate nohighlight">\(p\)</span>,
+<span class="math notranslate nohighlight">\(g\)</span> là phần tử sinh của <span class="math notranslate nohighlight">\(\GG\)</span>. Ánh xạ
+<span class="math notranslate nohighlight">\(e : \GG \times \GG \to \GT\)</span> là <strong>song tuyến tính</strong> (bilinear pairing)
+nếu:</p>
+<ol class="arabic simple">
+<li><p><em>Song tuyến tính:</em> <span class="math notranslate nohighlight">\(e(g^a, g^b) = e(g, g)^{ab}\)</span> với mọi
+<span class="math notranslate nohighlight">\(a, b \in \Zp\)</span>.</p></li>
+<li><p><em>Không suy biến:</em> <span class="math notranslate nohighlight">\(e(g, g) \neq 1\)</span>.</p></li>
+<li><p><em>Tính được:</em> <span class="math notranslate nohighlight">\(e\)</span> tính được hiệu quả.</p></li>
+</ol>
+</section>
+</div><p>Vì cả hai đối số cùng thuộc <span class="math notranslate nohighlight">\(\GG\)</span>, đây là song tuyến tính <strong>đối xứng</strong>
+(Type 1). DAC-MACS được phát biểu trên song tuyến tính đối xứng, nên dự án dùng
+đường cong siêu kỳ dị <code class="docutils literal notranslate"><span class="pre">SS512</span></code> (Type A của thư viện PBC
+<span class="bibtex-citation" id="id1">[<a class="reference internal" href="../tham-khao.html#id13" title="Ben Lynn. On the Implementation of Pairing-Based Cryptosystems. PhD thesis, Stanford University, 2007.">10</a>]</span>): <span class="math notranslate nohighlight">\(\GG\)</span> là nhóm con cấp <span class="math notranslate nohighlight">\(p \approx 2^{160}\)</span>
+của nhóm điểm của đường cong trên trường <span class="math notranslate nohighlight">\(\mathbb{F}_q\)</span>,
+<span class="math notranslate nohighlight">\(q \approx 2^{512}\)</span>. Song tuyến tính lần đầu được dùng xây dựng mã hóa
+dựa trên định danh trong <span class="bibtex-citation" id="id2">Boneh and Franklin [<a class="reference internal" href="../tham-khao.html#id11" title="Dan Boneh and Matt Franklin. Identity-based encryption from the Weil pairing. In Advances in Cryptology – CRYPTO 2001, volume 2139 of LNCS, 213–229. 2001. doi:10.1007/3-540-44647-8_13.">4</a>]</span>; ABE là bước tổng quát hóa
+tiếp theo.</p>
+<div class="admonition warning">
+<p class="admonition-title">Cảnh báo</p>
+<p><code class="docutils literal notranslate"><span class="pre">SS512</span></code> chỉ cho khoảng 80 bit an toàn, dưới mức 128 bit mà NIST khuyến
+nghị, và Charm cũng cảnh báo điều này khi khởi tạo nhóm. Đường cong
+<code class="docutils literal notranslate"><span class="pre">BN254</span></code> (128 bit) là song tuyến tính <strong>bất đối xứng</strong>
+<span class="math notranslate nohighlight">\(\GG_1 \times \GG_2 \to \GT\)</span>, nên không thể đổi thẳng sang mà phải
+chuyển lược đồ sang Type 3. Tên đường cong được gom vào một hằng số
+<code class="docutils literal notranslate"><span class="pre">DEFAULT_CURVE</span></code> trong <a class="reference internal" href="../api.html#module-cryptcharm.abe.maabe" title="cryptcharm.abe.maabe"><code class="xref py py-mod docutils literal notranslate"><span class="pre">cryptcharm.abe.maabe</span></code></a> để thuận tiện cho
+việc này.</p>
+</div>
+<p>Trong Charm, các phép toán trên được viết đúng như ký hiệu toán học:
+<code class="docutils literal notranslate"><span class="pre">g</span> <span class="pre">**</span> <span class="pre">a</span></code> là <span class="math notranslate nohighlight">\(g^a\)</span>, <code class="docutils literal notranslate"><span class="pre">~x</span></code> là nghịch đảo, <code class="docutils literal notranslate"><span class="pre">pair(g,</span> <span class="pre">h)</span></code> là
+<span class="math notranslate nohighlight">\(e(g, h)\)</span>, và <code class="docutils literal notranslate"><span class="pre">group.hash(x,</span> <span class="pre">G1)</span></code> là hàm băm
+<span class="math notranslate nohighlight">\(\Hash : \{0,1\}^* \to \GG\)</span> được mô hình hóa như random oracle.</p>
+</section>
+<section id="chinh-sach-truy-cap-va-chia-se-bi-mat">
+<h2>Chính sách truy cập và chia sẻ bí mật<a class="headerlink" href="#chinh-sach-truy-cap-va-chia-se-bi-mat" title="Link to this heading">¶</a></h2>
+<p>Một <strong>chính sách</strong> là công thức logic đơn điệu (chỉ có <code class="docutils literal notranslate"><span class="pre">and</span></code> và <code class="docutils literal notranslate"><span class="pre">or</span></code>) trên
+tên thuộc tính, ví dụ <code class="docutils literal notranslate"><span class="pre">(HEAD-DIRECTOR</span> <span class="pre">or</span> <span class="pre">CIO)</span> <span class="pre">and</span> <span class="pre">(CENTRAL</span> <span class="pre">or</span> <span class="pre">PROV5)</span></code>. Charm
+biểu diễn chính sách dưới dạng <strong>cây truy cập</strong>: mỗi lá là một thuộc tính, mỗi
+nút trong là một cổng ngưỡng (<code class="docutils literal notranslate"><span class="pre">and</span></code> với <span class="math notranslate nohighlight">\(n\)</span> con là ngưỡng
+<span class="math notranslate nohighlight">\(n\)</span>-trên-<span class="math notranslate nohighlight">\(n\)</span>, <code class="docutils literal notranslate"><span class="pre">or</span></code> là ngưỡng 1-trên-<span class="math notranslate nohighlight">\(n\)</span>). Cây truy cập
+tương đương với một sơ đồ chia sẻ bí mật tuyến tính (LSSS)
+<span class="bibtex-citation" id="id3">[<a class="reference internal" href="../tham-khao.html#id14" title="Amos Beimel. Secure Schemes for Secret Sharing and Key Distribution. PhD thesis, Technion – Israel Institute of Technology, 1996.">2</a>]</span>.</p>
+<div class="proof definition admonition" id="def-tree-sharing">
+<p class="admonition-title"><span class="caption-number">Định nghĩa 2 </span> (Chia bí mật theo cây)</p>
+<section class="definition-content" id="proof-content">
+<p>Để chia bí mật <span class="math notranslate nohighlight">\(s \in \Zp\)</span> theo cây, gán <span class="math notranslate nohighlight">\(s\)</span> cho gốc. Với mỗi
+nút có ngưỡng <span class="math notranslate nohighlight">\(k\)</span> và bí mật <span class="math notranslate nohighlight">\(s_v\)</span>, chọn đa thức ngẫu nhiên
+<span class="math notranslate nohighlight">\(q_v\)</span> bậc <span class="math notranslate nohighlight">\(k-1\)</span> với <span class="math notranslate nohighlight">\(q_v(0) = s_v\)</span>, rồi gán cho con thứ
+<span class="math notranslate nohighlight">\(j\)</span> giá trị <span class="math notranslate nohighlight">\(q_v(j)\)</span>. Giá trị gán cho lá ứng với thuộc tính
+<span class="math notranslate nohighlight">\(x\)</span> gọi là <strong>phần chia</strong> <span class="math notranslate nohighlight">\(\lambda_x\)</span>.</p>
+</section>
+</div><p>Một tập thuộc tính <span class="math notranslate nohighlight">\(S\)</span> <strong>thỏa</strong> chính sách nếu có thể chọn ra một tập lá
+<span class="math notranslate nohighlight">\(I\)</span> có nhãn thuộc <span class="math notranslate nohighlight">\(S\)</span> sao cho đi ngược lên gốc, tại mỗi nút luôn có
+đủ <span class="math notranslate nohighlight">\(k\)</span> con được chọn. Khi đó, nội suy Lagrange tại 0 ở từng nút cho ra
+các <strong>hệ số</strong> <span class="math notranslate nohighlight">\(w_i\)</span> (tích các hệ số Lagrange dọc đường từ lá lên gốc)
+thỏa mãn</p>
+<div class="math-wrapper docutils container" id="equation-eq-reconstruct">
+<div class="math notranslate nohighlight" id="equation-eq-reconstruct">
+<span class="eqno">(1)<a class="headerlink" href="#equation-eq-reconstruct" title="Link to this equation">¶</a></span>\[\sum_{i \in I} w_i \lambda_i = s.\]</div>
+</div>
+<p>Trong Charm, <code class="docutils literal notranslate"><span class="pre">util.calculateSharesList</span></code> chia bí mật,
+<code class="docutils literal notranslate"><span class="pre">util.prune(policy,</span> <span class="pre">S)</span></code> tìm tập lá <span class="math notranslate nohighlight">\(I\)</span> (hoặc trả về <code class="docutils literal notranslate"><span class="pre">False</span></code>), và
+<code class="docutils literal notranslate"><span class="pre">util.getCoefficients(policy)</span></code> tính các <span class="math notranslate nohighlight">\(w_i\)</span>.</p>
+<div class="proof example admonition" id="ex-bank-policy">
+<p class="admonition-title"><span class="caption-number">Ví dụ 1 </span> (Chính sách của ngân hàng)</p>
+<section class="example-content" id="proof-content">
+<p>Với <code class="docutils literal notranslate"><span class="pre">(HEAD-DIRECTOR</span> <span class="pre">or</span> <span class="pre">CIO)</span> <span class="pre">and</span> <span class="pre">(CENTRAL</span> <span class="pre">or</span> <span class="pre">PROV5)</span></code>, gốc là cổng <code class="docutils literal notranslate"><span class="pre">and</span></code>
+2-trên-2 nên chọn <span class="math notranslate nohighlight">\(q(x) = s + c\,x\)</span>. Nhánh trái nhận
+<span class="math notranslate nohighlight">\(s_1 = q(1) = s + c\)</span> và nhánh phải nhận <span class="math notranslate nohighlight">\(s_2 = q(2) = s + 2c\)</span>.
+Hai cổng <code class="docutils literal notranslate"><span class="pre">or</span></code> có ngưỡng 1 nên chuyển nguyên giá trị xuống các con:</p>
+<div class="math-wrapper docutils container">
+<div class="math notranslate nohighlight">
+\[\lambda_{\texttt{HEAD-DIRECTOR}} = \lambda_{\texttt{CIO}} = s + c, \qquad
+\lambda_{\texttt{CENTRAL}} = \lambda_{\texttt{PROV5}} = s + 2c.\]</div>
+</div>
+<p>Người dùng có <span class="math notranslate nohighlight">\(\{\texttt{HEAD-DIRECTOR}, \texttt{CENTRAL}\}\)</span> khôi phục
+bằng hệ số Lagrange tại 0 với hai điểm 1 và 2 là <span class="math notranslate nohighlight">\(w = (2, -1)\)</span>:
+<span class="math notranslate nohighlight">\(2(s + c) - (s + 2c) = s\)</span>. Người chỉ có
+<span class="math notranslate nohighlight">\(\{\texttt{HEAD-DIRECTOR}\}\)</span> có một phương trình với hai ẩn
+<span class="math notranslate nohighlight">\(s, c\)</span>, nên không xác định được <span class="math notranslate nohighlight">\(s\)</span>.</p>
+</section>
+</div><div class="admonition note">
+<p class="admonition-title">Ghi chú</p>
+<p>Khi một thuộc tính xuất hiện nhiều lần, ví dụ
+<code class="docutils literal notranslate"><span class="pre">(HEAD-DIRECTOR</span> <span class="pre">and</span> <span class="pre">PROV5)</span> <span class="pre">or</span> <span class="pre">(CIO</span> <span class="pre">and</span> <span class="pre">PROV5)</span></code>, Charm gắn chỉ số cho từng
+lần xuất hiện (<code class="docutils literal notranslate"><span class="pre">PROV5_0</span></code>, <code class="docutils literal notranslate"><span class="pre">PROV5_1</span></code>). Mỗi lần xuất hiện có phần chia
+riêng, nên bản mã phải đánh khóa theo <strong>nhãn có chỉ số</strong>, còn khóa của người
+dùng đánh khóa theo <strong>tên thuộc tính</strong>. Mã nguồn cũ trộn lẫn hai cách này
+nên bị lỗi <code class="docutils literal notranslate"><span class="pre">KeyError:</span> <span class="pre">'PROV5_0'</span></code>.</p>
+</div>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="cp-abe.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Mã hóa dựa trên thuộc tính</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="index.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Lý thuyết</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2023-2026, Lê Quốc Dũng
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Kiến thức nền tảng</a><ul>
+<li><a class="reference internal" href="#anh-xa-song-tuyen-tinh">Ánh xạ song tuyến tính</a></li>
+<li><a class="reference internal" href="#chinh-sach-truy-cap-va-chia-se-bi-mat">Chính sách truy cập và chia sẻ bí mật</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=64920a80"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script>let toggleHintShow = 'Nhấp để hiển thị';</script>
+    <script>let toggleHintHide = 'Nhấp để ẩn';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/translations.js?v=4c1d55b0"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>window.MathJax = {"tex": {"macros": {"ZZ": "\\mathbb{Z}", "Zp": "\\mathbb{Z}_p", "GG": "\\mathbb{G}", "GT": "\\mathbb{G}_T", "Hash": "\\mathsf{H}", "pk": "\\mathsf{pk}", "sk": "\\mathsf{sk}", "PK": "\\mathsf{PK}", "SK": "\\mathsf{SK}", "GPP": "\\mathsf{GPP}", "CT": "\\mathsf{CT}", "USK": "\\mathsf{USK}", "UK": "\\mathsf{UK}", "Enc": "\\mathsf{Enc}", "Dec": "\\mathsf{Dec}", "KDF": "\\mathsf{KDF}", "attr": "\\mathsf{attr}", "le": "\\leqslant", "leq": "\\leqslant", "ge": "\\geqslant", "geq": "\\geqslant"}}, "chtml": {"mtextInheritFont": "true"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    </body>
+</html>

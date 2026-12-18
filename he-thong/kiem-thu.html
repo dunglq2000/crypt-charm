@@ -1,0 +1,507 @@
+<!doctype html>
+<html class="no-js" lang="vi" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Tìm Kiếm" href="../search.html"><link rel="next" title="Các vấn đề bảo mật" href="bao-mat.html"><link rel="prev" title="Cấu trúc mã nguồn" href="cau-truc-ma-nguon.html">
+
+    <!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
+        <title>Kiểm thử - crypt-charm</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/togglebutton.css?v=9c3e77be" />
+    <link rel="stylesheet" type="text/css" href="../_static/proof.css" />
+    <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/mystyles.css?v=ca48935a" />
+    
+    
+
+
+<style>
+  body {
+    --color-code-background: #f8f8f8;
+  --color-code-foreground: black;
+  
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
+
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">crypt-charm</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  
+  <span class="sidebar-brand-text">crypt-charm</span>
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Tìm Kiếm" name="q" aria-label="Tìm Kiếm">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Nội dung</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../gioi-thieu.html">Giới thiệu</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../ly-thuyet/index.html">Lý thuyết</a><input aria-label="Toggle navigation of Lý thuyết" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../ly-thuyet/nen-tang.html">Kiến thức nền tảng</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ly-thuyet/cp-abe.html">Mã hóa dựa trên thuộc tính</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ly-thuyet/dac-macs.html">Lược đồ DAC-MACS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../ly-thuyet/ma-hoa-lai.html">Mã hóa lai</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current has-children"><a class="reference internal" href="index.html">Hệ thống</a><input aria-label="Toggle navigation of Hệ thống" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="kien-truc.html">Kiến trúc</a></li>
+<li class="toctree-l2"><a class="reference internal" href="giao-thuc.html">Giao thức giữa các node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cau-truc-ma-nguon.html">Cấu trúc mã nguồn</a></li>
+<li class="toctree-l2 current current-page"><a class="current reference internal" href="#">Kiểm thử</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bao-mat.html">Các vấn đề bảo mật</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">Tài liệu API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../tham-khao.html">Tài liệu tham khảo</a></li>
+</ul>
+
+</div>
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          
+
+<div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <section id="kiem-thu">
+<h1>Kiểm thử<a class="headerlink" href="#kiem-thu" title="Link to this heading">¶</a></h1>
+<p>Trước đây việc kiểm thử được làm bằng tay với <code class="docutils literal notranslate"><span class="pre">pwntools</span></code>: kết nối tới từng
+cổng, gửi dữ liệu, rồi nhìn để đoán dữ liệu đi qua là bản rõ hay bản mã. Bộ
+kiểm thử mới chạy tự động hoàn toàn:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>make<span class="w"> </span><span class="nb">test</span><span class="w">          </span><span class="c1"># unit + tích hợp, trong Docker</span>
+<span class="gp">$ </span>make<span class="w"> </span>test-local<span class="w">    </span><span class="c1"># như trên, nếu máy có Charm</span>
+<span class="gp">$ </span>make<span class="w"> </span>compose-test<span class="w">  </span><span class="c1"># giai đoạn 3: docker compose thật + bắt gói tin</span>
+</pre></div>
+</div>
+<section id="unit-test-tests-unit">
+<h2>Unit test (<code class="docutils literal notranslate"><span class="pre">tests/unit</span></code>)<a class="headerlink" href="#unit-test-tests-unit" title="Link to this heading">¶</a></h2>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 25.0%" />
+<col style="width: 75.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Kiểm tra</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_maabe.py</span></code></p></td>
+<td><p><a class="reference internal" href="../ly-thuyet/dac-macs.html#thm-correct">Định lý 1</a>; từ chối người không đủ thuộc tính; chống thông
+đồng; thuộc tính lặp lại trong chính sách; thu hồi với nhiều người còn
+quyền (<a class="reference internal" href="../ly-thuyet/dac-macs.html#thm-revocation">Định lý 3</a>); <span class="math notranslate nohighlight">\(\UK_s\)</span> gắn với từng người.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_serialization.py</span></code></p></td>
+<td><p>Round-trip mọi đối tượng; phần công khai của authority không chứa bí
+mật.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_hybrid.py</span></code></p></td>
+<td><p>Mã hóa/giải mã một dòng; không có bản rõ; phát hiện hoán đổi ô hoặc
+chuyển bảng; cập nhật có phiên bản: lũy đẳng, không đụng dòng mới, và
+một test ghi lại việc cập nhật vô điều kiện (cách cũ) làm hỏng dữ liệu.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_aes_gcm.py</span></code>, <code class="docutils literal notranslate"><span class="pre">test_pki.py</span></code></p></td>
+<td><p>AEAD; chứng chỉ, CSR không xin được quyền CA.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_net.py</span></code></p></td>
+<td><p>TLS 1.3 được thương lượng; client TLS 1.2 và server TLS 1.2 bị từ
+chối; TCP thường không nhận được phản hồi; thiếu chứng chỉ client,
+chứng chỉ của CA khác, sai hostname đều bị từ chối; phân quyền theo
+peer; lỗi nội bộ không bị lộ; frame quá lớn bị từ chối.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_capture.py</span></code></p></td>
+<td><p>Bộ phân tích pcap của giai đoạn 3 trên pcap tổng hợp: nhận ra phiên
+TLS 1.3 (kể cả HelloRetryRequest), báo vi phạm khi server chọn TLS 1.2,
+trả lời bằng bản rõ hoặc gửi handshake không mã hóa sau ServerHello;
+ráp lại đoạn TCP đảo thứ tự, trùng, chồng lấn; tìm secret bị cắt giữa
+hai gói hoặc ở dạng base64/hex/UTF-16.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="test-tich-hop-tests-integration">
+<h2>Test tích hợp (<code class="docutils literal notranslate"><span class="pre">tests/integration</span></code>)<a class="headerlink" href="#test-tich-hop-tests-integration" title="Link to this heading">¶</a></h2>
+<p>Dựng <strong>toàn bộ hệ thống</strong> trong một process bằng <code class="docutils literal notranslate"><span class="pre">devstack</span></code>. Các service
+vẫn nói chuyện với nhau qua socket TLS 1.3 mTLS thật, dùng bộ dữ liệu ngân
+hàng thu nhỏ.</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">test_stack.py</span></code></dt><dd><ul class="simple">
+<li><p>Owner mã hóa, <code class="docutils literal notranslate"><span class="pre">admin</span></code> đọc lại đúng từng ô so với CSDL nguồn; <code class="docutils literal notranslate"><span class="pre">user</span></code>
+(không có thuộc tính địa bàn) không đọc được dòng nào.</p></li>
+<li><p>File SQLite của cloud không chứa tên, số CMND hay email nào.</p></li>
+<li><p>Thu hồi end-to-end: người bị thu hồi mất quyền ngay; người còn quyền vẫn
+đọc được, kể cả qua hai lần thu hồi liên tiếp; bảng mã hóa <em>sau</em> khi thu
+hồi đọc được bằng khóa mới.</p></li>
+<li><p>Phân quyền: bảy tổ hợp (peer, thao tác) bị cấm, ví dụ data-user gọi
+<code class="docutils literal notranslate"><span class="pre">put_table</span></code>; AA bỏ qua thuộc tính do client tự khai; khóa công khai
+không chứa <code class="docutils literal notranslate"><span class="pre">VK</span></code>; enroll với token sai hoặc CN sai bị từ chối.</p></li>
+<li><p><strong>Trên mọi cổng của hệ thống</strong>: thương lượng ra <code class="docutils literal notranslate"><span class="pre">TLSv1.3</span></code>; client
+TLS 1.2 bị từ chối; TCP thường không nhận được phản hồi; các cổng service
+đòi chứng chỉ client.</p></li>
+<li><p>log-node ghi đúng tên peer đã xác thực.</p></li>
+</ul>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">test_web.py</span></code></dt><dd><p>Bắt buộc đăng nhập; sai mật khẩu; cờ cookie; luồng mã hóa trên web owner
+và xem bảng trên web data-user (hiện &quot;không có quyền&quot; cho dòng không được
+đọc); từ chối bảng ngoài whitelist; HTTPS thật chỉ chấp nhận TLS 1.3.</p>
+</dd>
+</dl>
+</section>
+<section id="test-tren-docker-compose-va-bat-goi-tin-tests-compose">
+<h2>Test trên <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">compose</span></code> và bắt gói tin (<code class="docutils literal notranslate"><span class="pre">tests/compose</span></code>)<a class="headerlink" href="#test-tren-docker-compose-va-bat-goi-tin-tests-compose" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">compose-test</span></code> (<code class="docutils literal notranslate"><span class="pre">scripts/compose_test.sh</span></code>) chạy hệ thống thật từ
+image Docker, dùng project compose riêng <code class="docutils literal notranslate"><span class="pre">crypt-charm-test</span></code>, nên không đụng
+tới stack phát triển. <code class="docutils literal notranslate"><span class="pre">docker-compose.test.yml</span></code> thêm hai container:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">sniffer</span></code></dt><dd><p><code class="docutils literal notranslate"><span class="pre">tcpdump</span></code> trên bridge <code class="docutils literal notranslate"><span class="pre">cctest0</span></code> của mạng compose (<code class="docutils literal notranslate"><span class="pre">network_mode:</span>
+<span class="pre">host</span></code>). Mọi service chờ sniffer sẵn sàng rồi mới khởi động, nên file pcap
+chứa mọi phiên TCP, kể cả enroll.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">tester</span></code></dt><dd><p>pytest với định danh riêng <code class="docutils literal notranslate"><span class="pre">tester</span></code>: chứng chỉ hợp lệ nhưng không được
+service nào cấp quyền. Container này gắn các volume ở chế độ chỉ đọc để
+kiểm tra dữ liệu lưu trữ.</p>
+</dd>
+</dl>
+<p>Script tạo secret mới cho mỗi lần chạy, cùng một <strong>canary</strong>: chuỗi ngẫu nhiên
+được chèn làm dòng đầu của bảng <code class="docutils literal notranslate"><span class="pre">Bank</span></code>. Sau đó script chạy ba bước:</p>
+<div class="table-wrapper colwidths-given docutils container">
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 78.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Bước</p></th>
+<th class="head"><p>Kiểm tra</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_live.py</span></code></p></td>
+<td><p>Trên cả 7 cổng: TLS 1.3, chứng chỉ đúng tên service, TLS 1.2 bị từ
+chối, probe bản rõ (chứa một marker) không được trả lời; các cổng
+service đòi chứng chỉ client. <code class="docutils literal notranslate"><span class="pre">tester</span></code> bị từ chối ở mọi thao tác.
+Owner mã hóa <code class="docutils literal notranslate"><span class="pre">Bank</span></code>; <code class="docutils literal notranslate"><span class="pre">admin</span></code> và <code class="docutils literal notranslate"><span class="pre">manager</span></code> đọc được canary,
+<code class="docutils literal notranslate"><span class="pre">user</span></code> không. Canary có trong CSDL nguồn nhưng không có trong
+volume của cloud, attr-auth, log-node.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">attr_auth</span> <span class="pre">revoke</span> <span class="pre">admin</span> <span class="pre">HEAD-DIRECTOR</span></code></p></td>
+<td><p>Chạy trong container attr-auth bằng <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">compose</span> <span class="pre">exec</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_after_revoke.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">admin</span></code> mất quyền; <code class="docutils literal notranslate"><span class="pre">manager</span></code> vẫn đọc được; mọi dòng trên cloud
+mang phiên bản mới; log ghi đúng peer; mã hóa lại sau thu hồi vẫn giữ
+đúng quyền.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_capture.py</span></code></p></td>
+<td><p>Dừng stack rồi dừng sniffer, sau đó phân tích <code class="docutils literal notranslate"><span class="pre">stack.pcap</span></code>
+(<code class="docutils literal notranslate"><span class="pre">tests/compose/capture.py</span></code>, chỉ dùng thư viện chuẩn).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Bộ phân tích ráp lại từng phiên TCP theo hai chiều, rồi đọc lớp record TLS để
+xếp phiên vào một trong bốn loại:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">tls1.3</span></code></dt><dd><p>ServerHello chọn <code class="docutils literal notranslate"><span class="pre">0x0304</span></code> (extension <code class="docutils literal notranslate"><span class="pre">supported_versions</span></code>); sau đó hai
+bên chỉ gửi record mã hóa (application data, alert, change_cipher_spec).</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">refused</span></code></dt><dd><p>Server không gửi handshake: im lặng hoặc chỉ gửi alert. Đây là kết cục của
+probe bản rõ và của ClientHello TLS 1.2.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">empty</span></code></dt><dd><p>Không có payload, ví dụ kết nối bị RST khi service chưa lắng nghe.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">violation</span></code></dt><dd><p>Mọi trường hợp khác.</p>
+</dd>
+</dl>
+<p>Điều kiện đạt:</p>
+<ul class="simple">
+<li><p>Không có phiên <code class="docutils literal notranslate"><span class="pre">violation</span></code>.</p></li>
+<li><p>Cổng nào cũng có phiên TLS 1.3 mang dữ liệu.</p></li>
+<li><p>Có phiên giữa các service với nhau, không chỉ từ <code class="docutils literal notranslate"><span class="pre">tester</span></code>.</p></li>
+<li><p>Mỗi cổng có đúng hai luồng chứa marker của probe, và cả hai đều
+<code class="docutils literal notranslate"><span class="pre">refused</span></code>. Đây là đối chứng dương: dữ liệu bản rõ gửi cố ý thì <em>thấy
+được</em> trong pcap, nên nếu có rò rỉ thì cũng sẽ thấy.</p></li>
+<li><p>Canary, mọi mật khẩu, secret key của web và token enroll đều không xuất
+hiện trên đường truyền, ở cả dạng thô, UTF-16, hex và base64, trong từng
+gói lẫn trong luồng đã ráp.</p></li>
+</ul>
+<p>Một lần chạy (khoảng 40 giây) có khoảng 2800 gói trong 169 phiên. Mỗi container
+bị giới hạn RAM (service 512 MiB, sniffer 256 MiB, tester 1 GiB); thực tế cả
+stack dùng khoảng 150 MiB. Kết quả nằm trong <code class="docutils literal notranslate"><span class="pre">.compose-test/</span></code> (<code class="docutils literal notranslate"><span class="pre">env</span></code>,
+<code class="docutils literal notranslate"><span class="pre">capture/stack.pcap</span></code>, <code class="docutils literal notranslate"><span class="pre">logs.txt</span></code>, <code class="docutils literal notranslate"><span class="pre">stats.txt</span></code>).</p>
+</section>
+</section>
+
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="bao-mat.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Các vấn đề bảo mật</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="cau-truc-ma-nguon.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Cấu trúc mã nguồn</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2023-2026, Lê Quốc Dũng
+            </div>
+            Made with <a href="https://www.sphinx-doc.org/">Sphinx</a> and <a class="muted-link" href="https://pradyunsg.me">@pradyunsg</a>'s
+            
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
+          </div>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
+    </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Kiểm thử</a><ul>
+<li><a class="reference internal" href="#unit-test-tests-unit">Unit test (<code class="docutils literal notranslate"><span class="pre">tests/unit</span></code>)</a></li>
+<li><a class="reference internal" href="#test-tich-hop-tests-integration">Test tích hợp (<code class="docutils literal notranslate"><span class="pre">tests/integration</span></code>)</a></li>
+<li><a class="reference internal" href="#test-tren-docker-compose-va-bat-goi-tin-tests-compose">Test trên <code class="docutils literal notranslate"><span class="pre">docker</span> <span class="pre">compose</span></code> và bắt gói tin (<code class="docutils literal notranslate"><span class="pre">tests/compose</span></code>)</a></li>
+</ul>
+</li>
+</ul>
+
+          </div>
+        </div>
+      </div>
+      
+      
+    </aside>
+  </div>
+</div><script src="../_static/documentation_options.js?v=64920a80"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script>let toggleHintShow = 'Nhấp để hiển thị';</script>
+    <script>let toggleHintHide = 'Nhấp để ẩn';</script>
+    <script>let toggleOpenOnPrint = 'true';</script>
+    <script src="../_static/togglebutton.js?v=b8b12719"></script>
+    <script src="../_static/translations.js?v=4c1d55b0"></script>
+    <script>var togglebuttonSelector = '.toggle, .admonition.dropdown';</script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>window.MathJax = {"tex": {"macros": {"ZZ": "\\mathbb{Z}", "Zp": "\\mathbb{Z}_p", "GG": "\\mathbb{G}", "GT": "\\mathbb{G}_T", "Hash": "\\mathsf{H}", "pk": "\\mathsf{pk}", "sk": "\\mathsf{sk}", "PK": "\\mathsf{PK}", "SK": "\\mathsf{SK}", "GPP": "\\mathsf{GPP}", "CT": "\\mathsf{CT}", "USK": "\\mathsf{USK}", "UK": "\\mathsf{UK}", "Enc": "\\mathsf{Enc}", "Dec": "\\mathsf{Dec}", "KDF": "\\mathsf{KDF}", "attr": "\\mathsf{attr}", "le": "\\leqslant", "leq": "\\leqslant", "ge": "\\geqslant", "geq": "\\geqslant"}}, "chtml": {"mtextInheritFont": "true"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    </body>
+</html>
