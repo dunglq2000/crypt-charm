@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Data owner{% endblock %}
+{% block body %}
+<header><h1>Data owner</h1><span>{{ user }} · <a href="{{ url_for('logout') }}">Đăng xuất</a></span></header>
+{% if message %}<p class="msg">{{ message }}</p>{% endif %}
+<h2>Mã hóa và tải lên cloud</h2>
+<form method="post">
+  <select name="table">{% for t in tables %}<option value="{{ t }}">{{ t }}</option>{% endfor %}</select>
+  <button type="submit">Mã hóa</button>
+</form>
+<h2>Xem dữ liệu gốc</h2>
+<ul>{% for t in tables %}<li><a href="{{ url_for('view_table', table=t) }}">{{ t }}</a></li>{% endfor %}</ul>
+{% endblock %}

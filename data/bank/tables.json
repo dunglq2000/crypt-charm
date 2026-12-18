@@ -1,0 +1,11 @@
+{
+  "order": ["Bank", "Customer", "Branch", "Account", "Card", "TransactionLog"],
+  "csv": {
+    "Bank": "tbBank.csv",
+    "Customer": "tbCus.csv",
+    "Branch": "tbBranch.csv",
+    "Account": "tbAcc.csv",
+    "Card": "tbCard.csv",
+    "TransactionLog": "tbTrans.csv"
+  }
+}

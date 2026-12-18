@@ -1,0 +1,12 @@
+{
+  "attributes": [
+    "HEAD-DIRECTOR", "DIVISIONAL-MANAGEMENT", "CEO", "CTO", "CIO",
+    "BRANCH-MANAGER", "ASSISTANT-OF-BM", "CUSTOMER-SERVICE",
+    "RELATIONSHIP-MANAGEMENT", "CONSULTANT",
+    "CENTRAL", "PROV1", "PROV2", "PROV3", "PROV4", "PROV5"
+  ],
+  "users": {
+    "admin": ["HEAD-DIRECTOR", "CENTRAL", "PROV5"],
+    "user": ["HEAD-DIRECTOR", "CIO"]
+  }
+}

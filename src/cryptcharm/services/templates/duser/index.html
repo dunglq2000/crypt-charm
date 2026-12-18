@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ user }}{% endblock %}
+{% block body %}
+<header><h1>Xin chào, {{ user }}</h1><a href="{{ url_for('logout') }}">Đăng xuất</a></header>
+<h2>Thuộc tính của bạn</h2>
+<ul>{% for a in attributes %}<li><code>{{ a }}</code></li>{% else %}<li>(không có)</li>{% endfor %}</ul>
+<h2>Bảng trên cloud</h2>
+{% if tables %}
+<form method="post">
+  <select name="table">{% for t in tables %}<option value="{{ t }}">{{ t }}</option>{% endfor %}</select>
+  <button type="submit">Giải mã</button>
+</form>
+{% else %}<p>Chưa có bảng nào được tải lên.</p>{% endif %}
+{% endblock %}

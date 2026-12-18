@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ table }} (bản rõ){% endblock %}
+{% block body %}
+<header><h1>{{ table }} <small>(bản rõ, 200 dòng đầu)</small></h1><a href="{{ url_for('home') }}">Quay lại</a></header>
+<table>
+  <tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr>
+  {% for row in rows %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}
+</table>
+{% endblock %}

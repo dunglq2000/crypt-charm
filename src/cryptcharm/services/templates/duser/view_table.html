@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ table }}{% endblock %}
+{% block body %}
+<header><h1>{{ table }}</h1><a href="{{ url_for('home') }}">Quay lại</a></header>
+<p>Chính sách: <code>{{ policy }}</code> · Thuộc tính của bạn:
+  {% for a in attributes %}<code>{{ a }}</code> {% endfor %}</p>
+<p>Dòng {{ offset + 1 if total else 0 }}–{{ offset + rows|length }} / {{ total }}
+  {% if offset > 0 %}· <a href="{{ url_for('view_table', table=table, offset=[offset - page, 0]|max) }}">Trước</a>{% endif %}
+  {% if offset + rows|length < total %}· <a href="{{ url_for('view_table', table=table, offset=offset + page) }}">Sau</a>{% endif %}</p>
+<table>
+  <tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr>
+  {% for row in rows %}
+    {% if row is none %}<tr class="denied"><td colspan="{{ columns|length }}">không có quyền</td></tr>
+    {% else %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>{% endif %}
+  {% endfor %}
+</table>
+{% endblock %}
