@@ -38,22 +38,22 @@ Tài liệu API
 Services
 --------
 
-.. automodule:: cryptcharm.services.ca
+.. automodule:: cryptcharm.services.cert_auth
    :members: CertificateAuthority
 
-.. automodule:: cryptcharm.services.aa
+.. automodule:: cryptcharm.services.attr_auth
    :members: AttributeAuthority, load_registry, normalize_registry
 
 .. automodule:: cryptcharm.services.cloud
    :members: CloudStore
 
-.. automodule:: cryptcharm.services.owner
+.. automodule:: cryptcharm.services.data_owner
    :members: DataOwner, seed_source_db
 
-.. automodule:: cryptcharm.services.duser
+.. automodule:: cryptcharm.services.data_user
    :members: DataUser
 
-.. automodule:: cryptcharm.services.lognode
+.. automodule:: cryptcharm.services.log_node
    :members: LogNode
 
 .. automodule:: cryptcharm.services.devstack

@@ -24,24 +24,24 @@ x-service: &service
 services:
   cert-auth:
     <<: *service
-    command: ["python", "-m", "cryptcharm.services.ca"]
+    command: ["python", "-m", "cryptcharm.services.cert_auth"]
     environment:
       <<: *env
       PKI_DIR: /pki
       ENROLL_TOKENS: >-
-        attr-auth=${ENROLL_TOKEN_ATTR_AUTH:?run scripts/gen_env.py},cloud=${ENROLL_TOKEN_CLOUD:?},log-node=${ENROLL_TOKEN_LOG_NODE:?},data-owner=${ENROLL_TOKEN_DATA_OWNER:?},duser=${ENROLL_TOKEN_DUSER:?}
+        attr-auth=${ENROLL_TOKEN_ATTR_AUTH:?run scripts/gen_env.py},cloud=${ENROLL_TOKEN_CLOUD:?},log-node=${ENROLL_TOKEN_LOG_NODE:?},data-owner=${ENROLL_TOKEN_DATA_OWNER:?},data-user=${ENROLL_TOKEN_DATA_USER:?}
     volumes:
-      - ca-data:/data
+      - cert-auth-data:/data
       - pki:/pki
 
   log-node:
     <<: *service
-    command: ["python", "-m", "cryptcharm.services.lognode"]
+    command: ["python", "-m", "cryptcharm.services.log_node"]
     environment:
       <<: *env
       ENROLL_TOKEN: ${ENROLL_TOKEN_LOG_NODE:?}
     volumes:
-      - log-data:/data
+      - log-node-data:/data
       - pki:/pki:ro
     depends_on: [cert-auth]
 
@@ -58,55 +58,55 @@ services:
 
   attr-auth:
     <<: *service
-    # Revoke: docker compose exec attr-auth python -m cryptcharm.services.aa revoke <user> <ATTR>
-    command: ["python", "-m", "cryptcharm.services.aa"]
+    # Revoke: docker compose exec attr-auth python -m cryptcharm.services.attr_auth revoke <user> <ATTR>
+    command: ["python", "-m", "cryptcharm.services.attr_auth"]
     environment:
       <<: *env
       ENROLL_TOKEN: ${ENROLL_TOKEN_ATTR_AUTH:?}
       REGISTRY_FILE: /config/attributes.json
     volumes:
-      - aa-data:/data
+      - attr-auth-data:/data
       - pki:/pki:ro
       - ./config:/config:ro
     depends_on: [cert-auth, cloud]
 
   data-owner:
     <<: *service
-    command: ["python", "-m", "cryptcharm.services.owner"]
+    command: ["python", "-m", "cryptcharm.services.data_owner"]
     environment:
       <<: *env
       ENROLL_TOKEN: ${ENROLL_TOKEN_DATA_OWNER:?}
       SERVICE_DNS: localhost
       POLICY_FILE: /config/policies.json
-      WEB_SECRET_KEY: ${OWNER_SECRET_KEY:?}
-      WEB_PASSWORDS: admin=${OWNER_PASSWORD:?}
+      WEB_SECRET_KEY: ${DATA_OWNER_SECRET_KEY:?}
+      WEB_PASSWORDS: admin=${DATA_OWNER_PASSWORD:?}
     volumes:
-      - owner-data:/data
+      - data-owner-data:/data
       - pki:/pki:ro
       - ./config:/config:ro
-    ports: ["127.0.0.1:${OWNER_HOST_PORT:-5000}:5000"]
+    ports: ["127.0.0.1:${DATA_OWNER_HOST_PORT:-5000}:5000"]
     depends_on: [attr-auth, cloud]
 
-  duser:
+  data-user:
     <<: *service
-    command: ["python", "-m", "cryptcharm.services.duser"]
+    command: ["python", "-m", "cryptcharm.services.data_user"]
     environment:
       <<: *env
-      ENROLL_TOKEN: ${ENROLL_TOKEN_DUSER:?}
+      ENROLL_TOKEN: ${ENROLL_TOKEN_DATA_USER:?}
       SERVICE_DNS: localhost
-      WEB_SECRET_KEY: ${DUSER_SECRET_KEY:?}
-      WEB_PASSWORDS: admin=${DUSER_PASSWORD_ADMIN:?},user=${DUSER_PASSWORD_USER:?}
+      WEB_SECRET_KEY: ${DATA_USER_SECRET_KEY:?}
+      WEB_PASSWORDS: admin=${DATA_USER_PASSWORD_ADMIN:?},user=${DATA_USER_PASSWORD_USER:?}
     volumes:
-      - duser-data:/data
+      - data-user-data:/data
       - pki:/pki:ro
-    ports: ["127.0.0.1:${DUSER_HOST_PORT:-5001}:5001"]
+    ports: ["127.0.0.1:${DATA_USER_HOST_PORT:-5001}:5001"]
     depends_on: [attr-auth, cloud]
 
 volumes:
   pki:
-  ca-data:
-  log-data:
+  cert-auth-data:
+  log-node-data:
   cloud-data:
-  aa-data:
-  owner-data:
-  duser-data:
+  attr-auth-data:
+  data-owner-data:
+  data-user-data:

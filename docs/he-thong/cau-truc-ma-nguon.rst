@@ -36,7 +36,8 @@ Cây thư mục
    │   ├── net.py                # TLS 1.3 / mTLS, khung JSON
    │   └── services/
    │       ├── common.py         # cấu hình, state, enroll, log
-   │       ├── ca.py  aa.py  cloud.py  owner.py  duser.py  lognode.py
+   │       ├── cert_auth.py  attr_auth.py  cloud.py  log_node.py
+   │       ├── data_owner.py  data_user.py
    │       ├── web.py            # Flask: đăng nhập, HTTPS TLS 1.3
    │       ├── devstack.py       # chạy cả hệ thống trong một process
    │       └── templates/
@@ -94,12 +95,12 @@ Chạy
          $ make env          # tạo .env với token/mật khẩu ngẫu nhiên
          $ make up           # docker compose up --build
          $ docker compose cp cert-auth:/pki/ca.crt ./ca.crt   # cho trình duyệt tin cậy
-         $ docker compose exec attr-auth python -m cryptcharm.services.aa revoke admin HEAD-DIRECTOR
+         $ docker compose exec attr-auth python -m cryptcharm.services.attr_auth revoke admin HEAD-DIRECTOR
 
       Web: ``https://localhost:5000`` (data-owner) và
-      ``https://localhost:5001`` (duser), chỉ mở trên ``127.0.0.1``; mật khẩu
+      ``https://localhost:5001`` (data-user), chỉ mở trên ``127.0.0.1``; mật khẩu
       nằm trong ``.env``. Trên macOS, AirPlay Receiver chiếm cổng 5000: đặt
-      ``OWNER_HOST_PORT``/``DUSER_HOST_PORT`` trong ``.env`` (ví dụ 5050/5051).
+      ``DATA_OWNER_HOST_PORT``/``DATA_USER_HOST_PORT`` trong ``.env`` (ví dụ 5050/5051).
 
       Mỗi container bị giới hạn 512 MiB RAM (``mem_limit``); khi chạy, cả sáu
       service dùng khoảng 150 MiB. PBC 0.5.14 được build từ mã nguồn (kiểm

@@ -2,14 +2,14 @@
 
 mTLS API (7200), TLS 1.3:
 
-===============  ===================  ==========================================
-op               allowed peers        effect
-===============  ===================  ==========================================
-put_table        data-owner           replace a table's encrypted rows
-list_tables      data-owner, duser    names of stored tables
-get_table        data-owner, duser    columns + encrypted rows of one table
-apply_ct_update  attr-auth            DAC-MACS ciphertext update after revocation
-===============  ===================  ==========================================
+===============  =====================  ==========================================
+op               allowed peers          effect
+===============  =====================  ==========================================
+put_table        data-owner             replace a table's encrypted rows
+list_tables      data-owner, data-user  names of stored tables
+get_table        data-owner, data-user  columns + encrypted rows of one table
+apply_ct_update  attr-auth              DAC-MACS ciphertext update after revocation
+===============  =====================  ==========================================
 
 The cloud never sees a plaintext cell or a content key. Column names and the
 policy are stored in clear (the original design exposed them too).
@@ -156,11 +156,11 @@ class CloudStore:
         return {"rows": len(rows)}
 
     def h_list_tables(self, req: net.Request):
-        net.require_peer(req, "data-owner", "duser")
+        net.require_peer(req, "data-owner", "data-user")
         return {"tables": self.tables()}
 
     def h_get_table(self, req: net.Request):
-        net.require_peer(req, "data-owner", "duser")
+        net.require_peer(req, "data-owner", "data-user")
         offset, limit = req.params.get("offset", 0), req.params.get("limit", MAX_PAGE)
         if not (isinstance(offset, int) and isinstance(limit, int) and offset >= 0 and 1 <= limit <= MAX_PAGE):
             raise net.ProtocolError(f"offset must be >= 0 and 1 <= limit <= {MAX_PAGE}")

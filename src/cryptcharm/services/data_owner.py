@@ -33,7 +33,7 @@ DEFAULT_POLICY = "((HEAD-DIRECTOR or CIO) and (CENTRAL or PROV5))"
 
 
 def seed_source_db(db_path: Path, bank_dir: Path) -> None:
-    """Create the SQLite source DB from ``schema.sql`` + CSV files (``;``-separated, BOM)."""
+    """Create the SQLite source DB from ``schema.sql`` + ``<Table>.csv`` files (``;``-separated, BOM)."""
     bank_dir = Path(bank_dir)
     meta = json.loads((bank_dir / "tables.json").read_text("utf-8"))
     db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -46,10 +46,10 @@ def seed_source_db(db_path: Path, bank_dir: Path) -> None:
         db.execute("PRAGMA foreign_keys = OFF")  # bulk load; integrity checked below
         for table in meta["order"]:
             columns = [r[1] for r in db.execute(f'PRAGMA table_info("{table}")')]
-            with (bank_dir / meta["csv"][table]).open(encoding="utf-8-sig", newline="") as f:
+            with (bank_dir / f"{table}.csv").open(encoding="utf-8-sig", newline="") as f:
                 rows = [r for r in csv.reader(f, delimiter=";") if r]
             if rows and [c.upper() for c in rows[0]] == [c.upper() for c in columns]:
-                rows = rows[1:]  # header line (tbTrans.csv has none)
+                rows = rows[1:]  # header line (TransactionLog.csv has none)
             marks = ",".join("?" * len(columns))
             db.executemany(f'INSERT INTO "{table}" VALUES ({marks})', rows)
         db.commit()
@@ -63,13 +63,13 @@ def seed_source_db(db_path: Path, bank_dir: Path) -> None:
 
 class DataOwner:
     def __init__(self, source_db: Path, tables: List[str], policies: Dict[str, str], maabe: MAABE, gpp,
-                 aa_client: net.Client, cloud_client: net.Client, events=None):
+                 attr_auth_client: net.Client, cloud_client: net.Client, events=None):
         self.db_path = Path(source_db)
         self.tables = list(tables)
         self.policies = policies
         self.maabe = maabe
         self.gpp = gpp
-        self.aa = aa_client
+        self.attr_auth = attr_auth_client
         self.cloud = cloud_client
         self.events = events or common.EventLog(None, None)
 
@@ -94,7 +94,7 @@ class DataOwner:
 
     def encrypt_table(self, table: str) -> int:
         columns, rows = self.read_table(table)
-        pub = self.aa.call("public_authority")
+        pub = self.attr_auth.call("public_authority")
         authority = from_jsonable(self.maabe.group, pub["authority"])
         versions = pub["versions"]
         policy = self.policy_for(table)
@@ -108,7 +108,7 @@ class DataOwner:
 
 
 def create_app(owner: DataOwner, secret_key: str, passwords: Dict[str, str]):
-    app = web.make_app("owner", secret_key, passwords)
+    app = web.make_app("data_owner", secret_key, passwords)
 
     @app.route("/", methods=["GET", "POST"])
     @web.login_required
@@ -146,9 +146,9 @@ def build(settings: Settings, bank_dir: Path, policies: Dict[str, str]):
     if not db_path.exists():
         seed_source_db(db_path, bank_dir)
     tables = json.loads((Path(bank_dir) / "tables.json").read_text("utf-8"))["order"]
-    ca_client = ident.client(settings.endpoints["cert-auth"])
+    cert_auth_client = ident.client(settings.endpoints["cert-auth"])
     maabe = MAABE()
-    gpp = from_jsonable(maabe.group, common.wait_for(lambda: ca_client.call("get_gpp")["gpp"], "GPP"))
+    gpp = from_jsonable(maabe.group, common.wait_for(lambda: cert_auth_client.call("get_gpp")["gpp"], "GPP"))
     owner = DataOwner(db_path, tables, policies, maabe, gpp,
                       ident.client(settings.endpoints["attr-auth"]), ident.client(settings.endpoints["cloud"]),
                       common.EventLog(ident, settings.endpoints["log-node"]))

@@ -2,7 +2,7 @@
 
 Hệ thống mẫu: mã hóa dữ liệu ngân hàng trước khi đưa lên cloud, kiểm soát truy cập
 bằng CP-ABE đa authority có thu hồi thuộc tính (DAC-MACS, Yang & Jia 2014) trên thư
-viện Charm. Có 6 service (cert-auth, attr-auth, cloud, data-owner, duser,
+viện Charm. Có 6 service (cert-auth, attr-auth, cloud, data-owner, data-user,
 log-node), chạy từ một image Docker hoặc trong một process (`devstack`). Chi tiết lý
 thuyết, giao thức, bảo mật: `docs/` (Sphinx).
 
@@ -31,15 +31,29 @@ thuyết, giao thức, bảo mật: `docs/` (Sphinx).
   là service riêng lưu SQLite. Lựa chọn này do người dùng chọn (máy dev không có
   MySQL hay SQL Server).
 
+## Quy ước đặt tên
+
+Mỗi service chỉ có một tên, viết theo từng ngữ cảnh:
+
+| Ngữ cảnh | Dạng | Ví dụ |
+|---|---|---|
+| Định danh (CN/SAN chứng chỉ, `require_peer`, service compose, khóa `endpoints`) | kebab-case | `data-user` |
+| Module Python, thư mục template, thuộc tính `Stack`, biến | snake_case | `cryptcharm.services.data_user`, `stack.data_user` |
+| Biến môi trường | UPPER_SNAKE theo tên service | `ENROLL_TOKEN_DATA_USER`, `DATA_USER_PASSWORD_ADMIN` |
+| Volume compose | `<service>-data` | `data-user-data` |
+| Dữ liệu nguồn | `data/bank/<Bảng>.csv`, tên bảng PascalCase như `schema.sql` | `TransactionLog.csv` |
+
+Không dùng tên viết tắt cũ (`duser`, `aa`, `ca`, `lognode`, `owner`, `tb*.csv`).
+
 ## Lệnh
 
 ```bash
 make test          # mọi test trong Docker
 make test-local    # PYTHONPATH=src pytest (cần Charm local)
 make devstack      # cả hệ thống trong 1 process, không Docker; gõ "revoke <user> <ATTR>"
-make env && make up    # docker compose; web https://localhost:5000 (owner), :5001 (duser)
-                       # macOS: cổng 5000 bị AirPlay chiếm → OWNER_HOST_PORT/DUSER_HOST_PORT trong .env
-docker compose exec attr-auth python -m cryptcharm.services.aa revoke <user> <ATTR>
+make env && make up    # docker compose; web https://localhost:5000 (data-owner), :5001 (data-user)
+                       # macOS: cổng 5000 bị AirPlay chiếm → DATA_OWNER_HOST_PORT/DATA_USER_HOST_PORT trong .env
+docker compose exec attr-auth python -m cryptcharm.services.attr_auth revoke <user> <ATTR>
 make docs          # sphinx-build -W, phải sạch
 ```
 
@@ -60,7 +74,7 @@ pytest`, đặt `DYLD_LIBRARY_PATH=<env>/lib`. `curl` của macOS (LibreSSL) kh�
 - Cổng: CA 7000 (enroll, server-auth) / 7001, AA 7100, cloud 7200, log 7400, web
   5000/5001.
 - `config/`: `attributes.json` (thuộc tính + registry), `policies.json`.
-- `data/bank/`: `schema.sql` (SQLite) + CSV gốc (`tbTrans.csv` không có header).
+- `data/bank/`: `schema.sql` (SQLite) + `<Bảng>.csv` (`;`, BOM; `TransactionLog.csv` không có header).
 - `tests/unit`, `tests/integration` (devstack trên dữ liệu thu nhỏ). Một số test
   tái hiện lỗi của code cũ, đừng xóa.
 - `docker/Dockerfile`: các stage `charm-build` → `base` → `app` | `test`.

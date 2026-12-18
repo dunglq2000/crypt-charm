@@ -52,7 +52,7 @@ hàng thu nhỏ.
    * Thu hồi end-to-end: người bị thu hồi mất quyền ngay; người còn quyền vẫn
      đọc được, kể cả qua hai lần thu hồi liên tiếp; bảng mã hóa *sau* khi thu
      hồi đọc được bằng khóa mới.
-   * Phân quyền: bảy tổ hợp (peer, thao tác) bị cấm, ví dụ duser gọi
+   * Phân quyền: bảy tổ hợp (peer, thao tác) bị cấm, ví dụ data-user gọi
      ``put_table``; AA bỏ qua thuộc tính do client tự khai; khóa công khai
      không chứa ``VK``; enroll với token sai hoặc CN sai bị từ chối.
    * **Trên mọi cổng của hệ thống**: thương lượng ra ``TLSv1.3``; client
@@ -62,7 +62,7 @@ hàng thu nhỏ.
 
 ``test_web.py``
    Bắt buộc đăng nhập; sai mật khẩu; cờ cookie; luồng mã hóa trên web owner
-   và xem bảng trên web duser (hiện "không có quyền" cho dòng không được
+   và xem bảng trên web data-user (hiện "không có quyền" cho dòng không được
    đọc); từ chối bảng ngoài whitelist; HTTPS thật chỉ chấp nhận TLS 1.3.
 
 Giai đoạn 3 (dự kiến)

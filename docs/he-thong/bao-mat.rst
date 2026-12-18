@@ -45,7 +45,7 @@ Hệ thống (sửa ở giai đoạn 2)
    * - TLS không xác thực (``verify=0``, ``pwntools`` không kiểm chứng chỉ)
      - mTLS với CA của hệ thống, kiểm tra hostname.
    * - AA cấp khóa theo thuộc tính **tự khai**, không xác thực người gửi
-     - ``issue_keys`` chỉ nhận ``username`` từ peer ``duser``; thuộc tính lấy
+     - ``issue_keys`` chỉ nhận ``username`` từ peer ``data-user``; thuộc tính lấy
        từ registry.
    * - Khóa phiên bản ``VK`` bị gửi kèm khóa công khai (cổng 2000)
      - ``public_authority()``; có test.
@@ -57,7 +57,7 @@ Hệ thống (sửa ở giai đoạn 2)
    * - ``update_CT.py`` chỉ cập nhật bảng ``Bank``
      - Cloud cập nhật mọi dòng của mọi bảng.
    * - AA sửa trực tiếp file khóa bí mật của người dùng
-     - AA chỉ gửi :math:`\UK_s`; khóa nằm ở duser.
+     - AA chỉ gửi :math:`\UK_s`; khóa nằm ở data-user.
    * - Trang ``/userpage/<uid>`` không cần đăng nhập (IDOR); mật khẩu
        ``admin``/``admin`` cố định trong code
      - Session đăng nhập; mật khẩu ngẫu nhiên trong ``.env``.
@@ -75,7 +75,7 @@ Còn lại
   của một dòng thì vẫn đọc được dòng đó (:doc:`../ly-thuyet/dac-macs`).
 * Cơ chế thu hồi của DAC-MACS đã được phân tích là có điểm yếu
   :cite:p:`hong2015comments`.
-* ``duser`` là cổng tin cậy: nó giữ khóa của mọi nhân viên và xác thực họ bằng
+* ``data-user`` là cổng tin cậy: nó giữ khóa của mọi nhân viên và xác thực họ bằng
   mật khẩu. Đây là đánh đổi để giữ giao diện web của bản gốc.
 * Web dùng server phát triển của Werkzeug. Môi trường thật nên đặt sau một
   reverse proxy cấu hình TLS 1.3.

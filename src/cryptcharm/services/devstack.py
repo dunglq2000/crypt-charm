@@ -20,11 +20,11 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from .. import net
-from . import aa, ca, cloud, common, duser, lognode, owner, web
+from . import attr_auth, cert_auth, cloud, common, data_owner, data_user, log_node, web
 from .common import Endpoint, Settings
 
 REPO = Path(__file__).resolve().parents[3]
-SERVICES = ["cert-auth", "attr-auth", "cloud", "log-node", "data-owner", "duser"]
+SERVICES = ["cert-auth", "attr-auth", "cloud", "log-node", "data-owner", "data-user"]
 
 
 def free_port() -> int:
@@ -39,14 +39,14 @@ class Stack:
     tokens: Dict[str, str]
     endpoints: Dict[str, Endpoint]
     servers: List[net.Server] = field(default_factory=list)
-    ca: Optional[ca.CertificateAuthority] = None
-    aa: Optional[aa.AttributeAuthority] = None
+    cert_auth: Optional[cert_auth.CertificateAuthority] = None
+    attr_auth: Optional[attr_auth.AttributeAuthority] = None
     cloud: Optional[cloud.CloudStore] = None
-    log: Optional[lognode.LogNode] = None
-    owner: Optional[owner.DataOwner] = None
-    owner_identity: Optional[common.Identity] = None
-    duser: Optional[duser.DataUser] = None
-    duser_identity: Optional[common.Identity] = None
+    log_node: Optional[log_node.LogNode] = None
+    data_owner: Optional[data_owner.DataOwner] = None
+    data_owner_identity: Optional[common.Identity] = None
+    data_user: Optional[data_user.DataUser] = None
+    data_user_identity: Optional[common.Identity] = None
 
     @property
     def ca_file(self) -> Path:
@@ -58,7 +58,7 @@ class Stack:
                         endpoints=self.endpoints)
 
     def admin_revoke(self, username: str, attribute: str):
-        """What ``python -m cryptcharm.services.aa revoke`` does on the AA host."""
+        """What ``python -m cryptcharm.services.attr_auth revoke`` does on the AA host."""
         ident = common.enroll(self.settings("attr-auth"))
         return ident.client(self.endpoints["attr-auth"]).call("revoke", username=username, attribute=attribute)
 
@@ -89,19 +89,19 @@ def start_stack(root: Path, registry: Optional[dict] = None, policies: Optional[
             s.start()
         stack.servers.extend(servers)
 
-    stack.ca, servers = ca.build(stack.settings("cert-auth"), tokens, publish_dir=root / "pki")
+    stack.cert_auth, servers = cert_auth.build(stack.settings("cert-auth"), tokens, publish_dir=root / "pki")
     run(servers)
-    stack.log, servers = lognode.build(stack.settings("log-node"))
+    stack.log_node, servers = log_node.build(stack.settings("log-node"))
     run(servers)
     stack.cloud, servers = cloud.build(stack.settings("cloud"))
     run(servers)
-    registry = registry or aa.load_registry(REPO / "config" / "attributes.json")
-    stack.aa, servers = aa.build(stack.settings("attr-auth"), registry)
+    registry = registry or attr_auth.load_registry(REPO / "config" / "attributes.json")
+    stack.attr_auth, servers = attr_auth.build(stack.settings("attr-auth"), registry)
     run(servers)
-    stack.owner, stack.owner_identity = owner.build(
+    stack.data_owner, stack.data_owner_identity = data_owner.build(
         stack.settings("data-owner"), bank_dir or REPO / "data" / "bank",
-        policies or owner.load_policies(str(REPO / "config" / "policies.json")))
-    stack.duser, stack.duser_identity = duser.build(stack.settings("duser"))
+        policies or data_owner.load_policies(str(REPO / "config" / "policies.json")))
+    stack.data_user, stack.data_user_identity = data_user.build(stack.settings("data-user"))
     return stack
 
 
@@ -109,8 +109,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", default=".devstack", type=Path)
     parser.add_argument("--fresh", action="store_true", help="delete previous state first")
-    parser.add_argument("--owner-port", type=int, default=5000)
-    parser.add_argument("--duser-port", type=int, default=5001)
+    parser.add_argument("--data-owner-port", type=int, default=5000)
+    parser.add_argument("--data-user-port", type=int, default=5001)
     args = parser.parse_args()
     common.configure_logging()
 
@@ -123,9 +123,10 @@ def main() -> None:
         common.write_private(pw_file, json.dumps(passwords).encode())
 
     apps = [
-        (owner.create_app(stack.owner, secrets.token_hex(32), {"admin": passwords["admin"]}),
-         stack.owner_identity, args.owner_port),
-        (duser.create_app(stack.duser, secrets.token_hex(32), passwords), stack.duser_identity, args.duser_port),
+        (data_owner.create_app(stack.data_owner, secrets.token_hex(32), {"admin": passwords["admin"]}),
+         stack.data_owner_identity, args.data_owner_port),
+        (data_user.create_app(stack.data_user, secrets.token_hex(32), passwords),
+         stack.data_user_identity, args.data_user_port),
     ]
     for app, ident, port in apps:
         threading.Thread(target=app.run, daemon=True,
@@ -134,8 +135,8 @@ def main() -> None:
 
     print(f"""
 crypt-charm devstack ({args.root}) -- mọi kết nối dùng TLS 1.3
-  data owner: https://localhost:{args.owner_port}   (admin / {passwords['admin']})
-  data user : https://localhost:{args.duser_port}   (admin / {passwords['admin']}, user / {passwords['user']})
+  data owner: https://localhost:{args.data_owner_port}   (admin / {passwords['admin']})
+  data user : https://localhost:{args.data_user_port}   (admin / {passwords['admin']}, user / {passwords['user']})
   CA để trình duyệt tin cậy: {stack.ca_file}
 Lệnh: revoke <username> <ATTRIBUTE>  |  quit
 """, flush=True)

@@ -41,14 +41,14 @@ def mtls_server(pki):
     srv.stop()
 
 
-def _client(pki, server, name="duser", server_name="attr-auth"):
+def _client(pki, server, name="data-user", server_name="attr-auth"):
     cert, key = pki.issue(name)
     return net.Client("127.0.0.1", server.port, net.client_context(str(pki.ca_file), cert, key), server_name)
 
 
 # --------------------------------------------------------------- happy path
 def test_call_reports_verified_peer(pki, mtls_server):
-    assert _client(pki, mtls_server).call("whoami") == {"peer": "duser"}
+    assert _client(pki, mtls_server).call("whoami") == {"peer": "data-user"}
 
 
 def test_unicode_and_nested_params(pki, mtls_server):
@@ -57,7 +57,7 @@ def test_unicode_and_nested_params(pki, mtls_server):
 
 
 def test_negotiated_version_is_tls13(pki, mtls_server):
-    cert, key = pki.issue("duser")
+    cert, key = pki.issue("data-user")
     ctx = net.client_context(str(pki.ca_file), cert, key)
     with socket.create_connection(("127.0.0.1", mtls_server.port)) as raw:
         with ctx.wrap_socket(raw, server_hostname="attr-auth") as tls:
@@ -77,7 +77,7 @@ def _expect_no_session(fn):
 
 
 def test_tls12_client_rejected(pki, mtls_server):
-    cert, key = pki.issue("duser")
+    cert, key = pki.issue("data-user")
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     ctx.maximum_version = ssl.TLSVersion.TLSv1_2
     ctx.load_verify_locations(str(pki.ca_file))
@@ -115,7 +115,7 @@ def test_client_without_certificate_rejected(pki, mtls_server):
 
 
 def test_client_cert_from_other_ca_rejected(pki, other_pki, mtls_server):
-    cert, key = other_pki.issue("duser")
+    cert, key = other_pki.issue("data-user")
     ctx = net.client_context(str(pki.ca_file), cert, key)
     _expect_no_session(lambda: net.Client("127.0.0.1", mtls_server.port, ctx, "attr-auth").call("whoami"))
 
@@ -139,7 +139,7 @@ def test_hostname_mismatch_rejected(pki, mtls_server):
 # --------------------------------------------------------------- dispatch
 def test_require_peer(pki, mtls_server):
     with pytest.raises(net.RemoteError, match="not allowed"):
-        _client(pki, mtls_server, name="duser").call("admin_only")
+        _client(pki, mtls_server, name="data-user").call("admin_only")
     assert _client(pki, mtls_server, name="attr-auth").call("admin_only") == "ok"
 
 
@@ -155,7 +155,7 @@ def test_unknown_op(pki, mtls_server):
 
 
 def test_oversized_frame_rejected(pki, mtls_server):
-    cert, key = pki.issue("duser")
+    cert, key = pki.issue("data-user")
     ctx = net.client_context(str(pki.ca_file), cert, key)
     with socket.create_connection(("127.0.0.1", mtls_server.port)) as raw:
         with ctx.wrap_socket(raw, server_hostname="attr-auth") as tls:

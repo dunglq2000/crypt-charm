@@ -1,4 +1,4 @@
-"""duser: portal through which bank staff read encrypted tables.
+"""data-user: portal through which bank staff read encrypted tables.
 
 The portal authenticates staff (password), and for each staff member keeps
 their DAC-MACS keys in its own data directory:
@@ -33,18 +33,18 @@ PAGE = 50
 
 
 class DataUser:
-    def __init__(self, data_dir: Path, maabe: MAABE, gpp, ca_client: net.Client, aa_client: net.Client,
+    def __init__(self, data_dir: Path, maabe: MAABE, gpp, cert_auth_client: net.Client, attr_auth_client: net.Client,
                  cloud_client: net.Client, events=None):
         self.keys = JsonStore(Path(data_dir) / "users")
         self.maabe = maabe
         self.g = maabe.group
         self.gpp = gpp
-        self.ca, self.aa, self.cloud = ca_client, aa_client, cloud_client
+        self.cert_auth, self.attr_auth, self.cloud = cert_auth_client, attr_auth_client, cloud_client
         self.events = events or common.EventLog(None, None)
 
     # ------------------------------------------------------------ keys
     def _issue(self, username: str, state: dict) -> dict:
-        res = self.aa.call("issue_keys", username=username)
+        res = self.attr_auth.call("issue_keys", username=username)
         state.update(usk=res["usk"], attributes=res["attributes"], versions=res["versions"])
         return state
 
@@ -54,7 +54,7 @@ class DataUser:
         with self.keys.lock:
             state = self.keys.load(username) or {}
             if "user_keys" not in state:
-                state["user_keys"] = self.ca.call("register_user", username=username)["user_keys"]
+                state["user_keys"] = self.cert_auth.call("register_user", username=username)["user_keys"]
                 state = self._issue(username, state)
             else:
                 state = self._sync(username, state)
@@ -62,7 +62,7 @@ class DataUser:
         return state
 
     def _sync(self, username: str, state: dict) -> dict:
-        res = self.aa.call("get_updates", username=username, versions=state.get("versions", {}))
+        res = self.attr_auth.call("get_updates", username=username, versions=state.get("versions", {}))
         if res["reissue"]:
             return self._issue(username, state)
         usk = from_jsonable(self.g, state["usk"])
@@ -99,17 +99,17 @@ class DataUser:
                 "offset": offset, "rows": rows, "attributes": state["attributes"]}
 
 
-def create_app(duser: DataUser, secret_key: str, passwords: Dict[str, str]):
-    app = web.make_app("duser", secret_key, passwords)
+def create_app(data_user: DataUser, secret_key: str, passwords: Dict[str, str]):
+    app = web.make_app("data_user", secret_key, passwords)
 
     @app.route("/", methods=["GET", "POST"])
     @web.login_required
     def home():
         if request.method == "POST":
             return redirect(url_for("view_table", table=request.form.get("table", "")))
-        state = duser.ensure_keys(session["user"])
+        state = data_user.ensure_keys(session["user"])
         return render_template("index.html", user=session["user"], attributes=state["attributes"],
-                               tables=duser.tables())
+                               tables=data_user.tables())
 
     @app.route("/table/<table>")
     @web.login_required
@@ -119,7 +119,7 @@ def create_app(duser: DataUser, secret_key: str, passwords: Dict[str, str]):
         except ValueError:
             offset = 0
         try:
-            data = duser.view(session["user"], table, offset)
+            data = data_user.view(session["user"], table, offset)
         except net.RemoteError:
             return redirect(url_for("home"))
         return render_template("view_table.html", user=session["user"], table=table, page=PAGE, **data)
@@ -129,19 +129,19 @@ def create_app(duser: DataUser, secret_key: str, passwords: Dict[str, str]):
 
 def build(settings: Settings):
     ident = common.enroll(settings)
-    ca_client = ident.client(settings.endpoints["cert-auth"])
+    cert_auth_client = ident.client(settings.endpoints["cert-auth"])
     maabe = MAABE()
-    gpp = from_jsonable(maabe.group, common.wait_for(lambda: ca_client.call("get_gpp")["gpp"], "GPP"))
-    duser = DataUser(settings.data_dir, maabe, gpp, ca_client, ident.client(settings.endpoints["attr-auth"]),
+    gpp = from_jsonable(maabe.group, common.wait_for(lambda: cert_auth_client.call("get_gpp")["gpp"], "GPP"))
+    data_user = DataUser(settings.data_dir, maabe, gpp, cert_auth_client, ident.client(settings.endpoints["attr-auth"]),
                      ident.client(settings.endpoints["cloud"]), common.EventLog(ident, settings.endpoints["log-node"]))
-    return duser, ident
+    return data_user, ident
 
 
 def main() -> None:
     common.configure_logging()
-    settings = Settings.from_env("duser")
-    duser, ident = build(settings)
-    app = create_app(duser, common.env("WEB_SECRET_KEY"), common.parse_pairs(common.env("WEB_PASSWORDS")))
+    settings = Settings.from_env("data-user")
+    data_user, ident = build(settings)
+    app = create_app(data_user, common.env("WEB_SECRET_KEY"), common.parse_pairs(common.env("WEB_PASSWORDS")))
     app.run(host=settings.bind_host, port=int(common.env("WEB_PORT", "5001")),
             ssl_context=web.https_context(ident), threaded=True)
 

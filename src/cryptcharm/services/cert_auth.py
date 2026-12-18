@@ -5,7 +5,7 @@ Ports (TLS 1.3):
 * enroll (7000), server-auth only: ``enroll`` -- a service presents its
   enrollment token and a CSR and receives a certificate. This is the only
   port that accepts clients without a certificate.
-* api (7001), mTLS: ``get_gpp`` (any peer), ``register_user`` (duser only):
+* api (7001), mTLS: ``get_gpp`` (any peer), ``register_user`` (data-user only):
   creates the user's global keys, hands the AA record to attr-auth and returns
   the user's keys.
 """
@@ -33,7 +33,7 @@ class CertificateAuthority:
         self.data_dir = Path(data_dir)
         self.tokens = enroll_tokens
         self.maabe = maabe or MAABE()
-        self.aa_client: Optional[net.Client] = None
+        self.attr_auth_client: Optional[net.Client] = None
         self.events = common.EventLog(None, None)
         self._bootstrap()
 
@@ -111,14 +111,14 @@ class CertificateAuthority:
         return {"gpp": to_jsonable(self.maabe.group, self.gpp)}
 
     def register_user(self, req: net.Request):
-        net.require_peer(req, "duser")
+        net.require_peer(req, "data-user")
         username = common.validate_username(req.params.get("username"))
-        if self.aa_client is None:
+        if self.attr_auth_client is None:
             raise net.ProtocolError("attribute authority not configured")
         g = self.maabe.group
         user_keys, record = self.maabe.register_user(self.gpp)
         # The AA must hold the record before the user can ask for keys.
-        self.aa_client.call("add_user", username=username, record=to_jsonable(g, record))
+        self.attr_auth_client.call("add_user", username=username, record=to_jsonable(g, record))
         self.events("user_registered", username=username)
         return {"user_keys": to_jsonable(g, user_keys)}
 
@@ -135,7 +135,7 @@ def build(settings: Settings, enroll_tokens: Dict[str, str], publish_dir: Option
     ident = ca.own_identity(settings.dns_names)
     if publish_dir is not None:  # out-of-band trust anchor for every other service
         common.write_private(Path(publish_dir) / "ca.crt", ca.ca_pem, mode=0o644)
-    ca.aa_client = ident.client(settings.endpoints["attr-auth"])
+    ca.attr_auth_client = ident.client(settings.endpoints["attr-auth"])
     ca.events = common.EventLog(ident, settings.endpoints["log-node"])
     enroll_srv = net.Server(settings.bind_host, settings.endpoints["cert-auth-enroll"].port,
                             ident.server_context(require_client_cert=False), ca.enroll_handlers(), "cert-auth/enroll")

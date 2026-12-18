@@ -30,7 +30,8 @@ def bank_dir(tmp_path_factory):
     src, dst = REPO / "data" / "bank", tmp_path_factory.mktemp("bank")
     for f in ("schema.sql", "tables.json"):
         shutil.copy(src / f, dst / f)
-    for csv_name in json.loads((src / "tables.json").read_text())["csv"].values():
+    for table in json.loads((src / "tables.json").read_text())["order"]:
+        csv_name = f"{table}.csv"
         lines = (src / csv_name).read_text(encoding="utf-8-sig").splitlines()[: ROWS_PER_TABLE + 1]
         (dst / csv_name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     return dst
@@ -49,25 +50,25 @@ def _readable(view):
 
 # --------------------------------------------------------------- main flow
 def test_owner_encrypts_and_authorized_user_decrypts(stack):
-    n = stack.owner.encrypt_table("Bank")
-    columns, source = stack.owner.read_table("Bank")
+    n = stack.data_owner.encrypt_table("Bank")
+    columns, source = stack.data_owner.read_table("Bank")
     assert n == len(source) > 0
 
-    view = stack.duser.view("admin", "Bank")
+    view = stack.data_user.view("admin", "Bank")
     assert view["columns"] == columns
     assert view["rows"] == [[str(v) for v in row] for row in source]
 
 
 def test_user_without_location_reads_nothing(stack):
-    stack.owner.encrypt_table("Branch")
-    view = stack.duser.view("user", "Branch")
+    stack.data_owner.encrypt_table("Branch")
+    view = stack.data_user.view("user", "Branch")
     assert view["rows"] and _readable(view) == []
     assert view["attributes"] == ["CIO", "HEAD-DIRECTOR"]
 
 
 def test_cloud_holds_no_plaintext(stack):
-    stack.owner.encrypt_table("Customer")
-    _, source = stack.owner.read_table("Customer")
+    stack.data_owner.encrypt_table("Customer")
+    _, source = stack.data_owner.read_table("Customer")
     blob = (stack.root / "cloud" / "cloud.sqlite3").read_bytes()
     for row in source:
         for value in (row[1], row[4], row[5]):  # name, social id, email
@@ -75,41 +76,41 @@ def test_cloud_holds_no_plaintext(stack):
 
 
 def test_pagination(stack):
-    stack.owner.encrypt_table("Account")
-    first = stack.duser.view("admin", "Account", offset=0, limit=5)
-    rest = stack.duser.view("admin", "Account", offset=5, limit=100)
+    stack.data_owner.encrypt_table("Account")
+    first = stack.data_user.view("admin", "Account", offset=0, limit=5)
+    rest = stack.data_user.view("admin", "Account", offset=5, limit=100)
     assert first["total"] == rest["total"] == len(first["rows"]) + len(rest["rows"])
 
 
 # --------------------------------------------------------------- revocation
 def test_revocation_end_to_end(stack):
-    n_card = stack.owner.encrypt_table("Card")
+    n_card = stack.data_owner.encrypt_table("Card")
     for u in ("admin", "carol", "bob"):
-        assert len(_readable(stack.duser.view(u, "Card"))) == n_card
+        assert len(_readable(stack.data_user.view(u, "Card"))) == n_card
 
     # bob loses CENTRAL; admin also holds CENTRAL and must keep access.
     res = stack.admin_revoke("bob", "CENTRAL")
     assert res["remaining_users"] == ["admin"] and res["pushed"] == 1
 
-    assert _readable(stack.duser.view("bob", "Card")) == []           # updated ciphertexts
-    assert stack.duser.view("bob", "Card")["attributes"] == ["CIO"]
-    assert len(_readable(stack.duser.view("admin", "Card"))) == n_card
-    assert len(_readable(stack.duser.view("carol", "Card"))) == n_card  # via PROV5
+    assert _readable(stack.data_user.view("bob", "Card")) == []           # updated ciphertexts
+    assert stack.data_user.view("bob", "Card")["attributes"] == ["CIO"]
+    assert len(_readable(stack.data_user.view("admin", "Card"))) == n_card
+    assert len(_readable(stack.data_user.view("carol", "Card"))) == n_card  # via PROV5
 
     # Encrypted after the revocation: uses the new public key, untouched by UKc.
-    n_trans = stack.owner.encrypt_table("TransactionLog")
-    assert len(_readable(stack.duser.view("admin", "TransactionLog"))) == n_trans
-    assert _readable(stack.duser.view("bob", "TransactionLog")) == []
+    n_trans = stack.data_owner.encrypt_table("TransactionLog")
+    assert len(_readable(stack.data_user.view("admin", "TransactionLog"))) == n_trans
+    assert _readable(stack.data_user.view("bob", "TransactionLog")) == []
 
 
 def test_chained_revocations(stack):
     """admin catches up over two versions of PROV5 in one sync."""
-    stack.owner.encrypt_table("Bank")
+    stack.data_owner.encrypt_table("Bank")
     stack.admin_revoke("carol", "PROV5")
     stack.admin_revoke("admin", "CENTRAL")  # admin keeps PROV5 + HEAD-DIRECTOR
-    view = stack.duser.view("admin", "Bank")
+    view = stack.data_user.view("admin", "Bank")
     assert len(_readable(view)) == len(view["rows"]) > 0
-    assert _readable(stack.duser.view("carol", "Bank")) == []
+    assert _readable(stack.data_user.view("carol", "Bank")) == []
 
 
 def test_revoke_requires_holder(stack):
@@ -124,11 +125,11 @@ def _client(stack, as_service, target):
 
 
 @pytest.mark.parametrize("caller, target, op, params", [
-    ("duser", "cloud", "put_table", {"table": "Bank", "columns": [], "policy": "CEO", "rows": []}),
-    ("duser", "cloud", "apply_ct_update", {"cloud_key": {}}),
+    ("data-user", "cloud", "put_table", {"table": "Bank", "columns": [], "policy": "CEO", "rows": []}),
+    ("data-user", "cloud", "apply_ct_update", {"cloud_key": {}}),
     ("data-owner", "attr-auth", "issue_keys", {"username": "admin"}),
-    ("duser", "attr-auth", "add_user", {"username": "eve", "record": {}}),
-    ("duser", "attr-auth", "revoke", {"username": "admin", "attribute": "PROV5"}),
+    ("data-user", "attr-auth", "add_user", {"username": "eve", "record": {}}),
+    ("data-user", "attr-auth", "revoke", {"username": "admin", "attribute": "PROV5"}),
     ("data-owner", "cert-auth", "register_user", {"username": "eve"}),
     ("log-node", "attr-auth", "public_authority", {}),
 ])
@@ -140,15 +141,15 @@ def test_peer_authorization(stack, caller, target, op, params):
 def test_public_authority_has_no_secrets(stack):
     pub = _client(stack, "data-owner", "attr-auth").call("public_authority")
     text = json.dumps(pub)
-    secret = stack.aa.authority[0]
+    secret = stack.attr_auth.authority[0]
     for v in secret.values():
-        assert stack.aa.g.serialize(v).decode() not in text
+        assert stack.attr_auth.g.serialize(v).decode() not in text
     assert '"VK"' not in text
 
 
 def test_keys_follow_registry_not_client(stack):
     """There is no parameter through which a client could claim attributes."""
-    res = _client(stack, "duser", "attr-auth").call("issue_keys", username="user", attributes=["CENTRAL"])
+    res = _client(stack, "data-user", "attr-auth").call("issue_keys", username="user", attributes=["CENTRAL"])
     assert res["attributes"] == ["CIO", "HEAD-DIRECTOR"]
 
 
@@ -164,16 +165,16 @@ def test_enrollment_checks(stack):
     with pytest.raises(net.RemoteError, match="refused"):
         _enroll_raw(stack, "attr-auth", "wrong-token")
     with pytest.raises(net.RemoteError, match="common name"):
-        _enroll_raw(stack, "duser", stack.tokens["duser"], cn="attr-auth")
+        _enroll_raw(stack, "data-user", stack.tokens["data-user"], cn="attr-auth")
     with pytest.raises(net.RemoteError, match="refused"):
         _enroll_raw(stack, "cert-auth", "")
-    assert "BEGIN CERTIFICATE" in _enroll_raw(stack, "duser", stack.tokens["duser"])["cert"]
+    assert "BEGIN CERTIFICATE" in _enroll_raw(stack, "data-user", stack.tokens["data-user"])["cert"]
 
 
 def test_log_records_verified_peers(stack):
     lines = [json.loads(l) for l in (stack.root / "log-node" / "events.jsonl").read_text().splitlines()]
     peers = {l["peer"] for l in lines}
-    assert {"cert-auth", "attr-auth", "cloud", "data-owner", "duser"} <= peers
+    assert {"cert-auth", "attr-auth", "cloud", "data-owner", "data-user"} <= peers
     assert any(l["event"] == "attribute_revoked" and l["peer"] == "attr-auth" for l in lines)
 
 
@@ -183,7 +184,7 @@ PORTS = ["cert-auth-enroll", "cert-auth", "attr-auth", "cloud", "log-node"]
 
 @pytest.mark.parametrize("svc", PORTS)
 def test_every_port_negotiates_tls13(stack, svc):
-    ident = common.enroll(stack.settings("duser"))
+    ident = common.enroll(stack.settings("data-user"))
     ep = stack.endpoints[svc]
     ctx = net.client_context(str(ident.ca_file), str(ident.cert_file), str(ident.key_file))
     with socket.create_connection((ep.host, ep.port)) as raw, ctx.wrap_socket(raw, server_hostname=ep.name) as t:
@@ -192,7 +193,7 @@ def test_every_port_negotiates_tls13(stack, svc):
 
 @pytest.mark.parametrize("svc", PORTS)
 def test_every_port_rejects_tls12(stack, svc):
-    ident = common.enroll(stack.settings("duser"))
+    ident = common.enroll(stack.settings("data-user"))
     ep = stack.endpoints[svc]
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     ctx.maximum_version = ssl.TLSVersion.TLSv1_2

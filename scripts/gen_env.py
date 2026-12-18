@@ -4,10 +4,10 @@ import secrets
 
 names = [
     "ENROLL_TOKEN_ATTR_AUTH", "ENROLL_TOKEN_CLOUD", "ENROLL_TOKEN_LOG_NODE",
-    "ENROLL_TOKEN_DATA_OWNER", "ENROLL_TOKEN_DUSER",
-    "OWNER_SECRET_KEY", "DUSER_SECRET_KEY",
+    "ENROLL_TOKEN_DATA_OWNER", "ENROLL_TOKEN_DATA_USER",
+    "DATA_OWNER_SECRET_KEY", "DATA_USER_SECRET_KEY",
 ]
 for n in names:
     print(f"{n}={secrets.token_urlsafe(32)}")
-for n in ["OWNER_PASSWORD", "DUSER_PASSWORD_ADMIN", "DUSER_PASSWORD_USER"]:
+for n in ["DATA_OWNER_PASSWORD", "DATA_USER_PASSWORD_ADMIN", "DATA_USER_PASSWORD_USER"]:
     print(f"{n}={secrets.token_urlsafe(12)}")

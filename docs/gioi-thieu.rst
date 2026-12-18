@@ -47,7 +47,7 @@ Các vai trò
      - ``data-owner``
      - Giữ CSDL gốc (SQLite nội bộ), mã hóa từng dòng rồi đẩy lên đám mây.
    * - Data user
-     - ``duser``
+     - ``data-user``
      - Cổng web cho nhân viên: đăng ký, nhận khóa, tải bản mã về và giải mã.
    * - Cloud
      - ``cloud``

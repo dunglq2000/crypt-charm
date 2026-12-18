@@ -52,12 +52,12 @@ Bảng thao tác
      - :math:`\GPP`.
    * - 7001
      - ``register_user``
-     - duser
+     - data-user
      - CA sinh khóa toàn cục, gửi ``user_record`` cho AA (``add_user``), rồi
        trả ``user_keys``.
    * - 7100
      - ``public_authority``
-     - data-owner, duser
+     - data-owner, data-user
      - ``public_authority()`` (không có SK, VK) và bảng phiên bản.
    * - 7100
      - ``add_user``
@@ -65,11 +65,11 @@ Bảng thao tác
      - Lưu ``user_record``.
    * - 7100
      - ``issue_keys``
-     - duser
+     - data-user
      - USK cho các thuộc tính mà **registry** gán cho người dùng.
    * - 7100
      - ``get_updates``
-     - duser
+     - data-user
      - Chuỗi :math:`\UK_s` từ phiên bản đang giữ tới hiện tại; danh sách
        thuộc tính bị thu hồi.
    * - 7100
@@ -82,7 +82,7 @@ Bảng thao tác
      - Lưu bảng mã hóa, gửi theo lô 500 dòng.
    * - 7200
      - ``list_tables``, ``get_table``
-     - data-owner, duser
+     - data-owner, data-user
      - Đọc bản mã, có phân trang.
    * - 7200
      - ``apply_ct_update``
@@ -103,7 +103,7 @@ Thu hồi và phiên bản
 
 AA giữ một bộ đếm phiên bản cho từng thuộc tính. Mỗi dòng trên cloud ghi lại
 phiên bản của mọi thuộc tính trong chính sách của nó. Khi chạy
-``docker compose exec attr-auth python -m cryptcharm.services.aa revoke bob CENTRAL``:
+``docker compose exec attr-auth python -m cryptcharm.services.attr_auth revoke bob CENTRAL``:
 
 #. AA bỏ ``CENTRAL`` khỏi registry của ``bob`` rồi chạy
    :prf:ref:`alg-rotate`. Phiên bản tăng từ :math:`n` lên :math:`n+1`, và khóa
@@ -114,6 +114,6 @@ phiên bản của mọi thuộc tính trong chính sách của nó. Khi chạy
 #. Cloud chỉ cập nhật các dòng có ``versions["CENTRAL"] == n``. Thao tác này
    lũy đẳng, và không đụng tới dòng mã hóa sau khi thu hồi. Mã nguồn cũ cập
    nhật **mọi** dòng và làm hỏng những dòng đó.
-#. Lần tới khi người dùng truy cập, ``duser`` gọi ``get_updates``: người còn
+#. Lần tới khi người dùng truy cập, ``data-user`` gọi ``get_updates``: người còn
    quyền nhận chuỗi :math:`\UK_s` để ``skupdate``, còn ``bob`` bị bỏ
    :math:`AK_{\texttt{CENTRAL}}`.

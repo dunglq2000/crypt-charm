@@ -6,11 +6,11 @@ mTLS API (7100), TLS 1.3:
 op                 allowed peers   effect
 =================  ==============  =============================================
 public_authority   data-owner,     public part of the authority (no SK, no VK)
-                   duser           plus the attribute -> version map
+                   data-user       plus the attribute -> version map
 add_user           cert-auth       store the AA record of a newly registered user
-issue_keys         duser           USK for the attributes the *registry* assigns
+issue_keys         data-user       USK for the attributes the *registry* assigns
                                    to the user (never what the client claims)
-get_updates        duser           UKs a user needs to catch up after revocations
+get_updates        data-user       UKs a user needs to catch up after revocations
 revoke             attr-auth       (admin CLI on this host) revoke an attribute
                                    from a user, push UKc to the cloud
 =================  ==============  =============================================
@@ -95,7 +95,7 @@ class AttributeAuthority:
 
     # ------------------------------------------------------------ handlers
     def public_authority(self, req: net.Request):
-        net.require_peer(req, "data-owner", "duser")
+        net.require_peer(req, "data-owner", "data-user")
         with self.lock:
             return {
                 "authority": to_jsonable(self.g, public_authority(self.authority)),
@@ -117,7 +117,7 @@ class AttributeAuthority:
         return {"attributes": self._attributes_of(username)}
 
     def issue_keys(self, req: net.Request):
-        net.require_peer(req, "duser")
+        net.require_peer(req, "data-user")
         username = common.validate_username(req.params.get("username"))
         with self.lock:
             records = self._state("records")
@@ -143,7 +143,7 @@ class AttributeAuthority:
         if a needed UKs is missing (e.g. user re-registered) the attribute is
         reported in ``reissue`` and the client should call ``issue_keys``.
         """
-        net.require_peer(req, "duser")
+        net.require_peer(req, "data-user")
         username = common.validate_username(req.params.get("username"))
         held = req.params.get("versions")
         if not isinstance(held, dict):
@@ -237,7 +237,7 @@ class AttributeAuthority:
             while True:
                 time.sleep(interval)
                 self.push_cloud_updates()
-        threading.Thread(target=loop, name="aa-cloud-retry", daemon=True).start()
+        threading.Thread(target=loop, name="attr-auth-cloud-retry", daemon=True).start()
 
     def handlers(self):
         return {
@@ -251,8 +251,8 @@ class AttributeAuthority:
 
 def build(settings: Settings, registry: dict):
     ident = common.enroll(settings)
-    ca_client = ident.client(settings.endpoints["cert-auth"])
-    gpp_json = common.wait_for(lambda: ca_client.call("get_gpp")["gpp"], "global parameters from CA")
+    cert_auth_client = ident.client(settings.endpoints["cert-auth"])
+    gpp_json = common.wait_for(lambda: cert_auth_client.call("get_gpp")["gpp"], "global parameters from CA")
     maabe = MAABE()
     aa = AttributeAuthority(settings.data_dir, from_jsonable(maabe.group, gpp_json), registry, maabe)
     aa.cloud_client = ident.client(settings.endpoints["cloud"])
@@ -272,7 +272,7 @@ def main() -> None:
 
 
 def revoke_cli(argv=None) -> None:
-    """``python -m cryptcharm.services.aa revoke <username> <attribute>`` (run on the AA host)."""
+    """``python -m cryptcharm.services.attr_auth revoke <username> <attribute>`` (run on the AA host)."""
     parser = argparse.ArgumentParser(prog="revoke")
     parser.add_argument("username")
     parser.add_argument("attribute")

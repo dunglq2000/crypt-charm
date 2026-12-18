@@ -30,7 +30,7 @@ bằng ``make devstack`` (xem :doc:`cau-truc-ma-nguon`).
        ca    [label="cert-auth\n(CA)"];
        aa    [label="attr-auth\n(AA)"];
        owner [label="data-owner\n+ SQLite nguồn"];
-       user  [label="duser\n(cổng người dùng)"];
+       user  [label="data-user\n(cổng người dùng)"];
        log   [label="log-node"];
      }
      cloud   [label="cloud\nSQLite (chỉ bản mã)", shape=cylinder, fillcolor="#fde2e2"];
@@ -52,14 +52,14 @@ bằng ``make devstack`` (xem :doc:`cau-truc-ma-nguon`).
 Vai trò của từng node
 ---------------------
 
-``cert-auth`` — :py:mod:`cryptcharm.services.ca`
+``cert-auth`` — :py:mod:`cryptcharm.services.cert_auth`
    Lần đầu khởi động, node này sinh CA (RSA 3072, tự ký) và :math:`\GPP`
    (:prf:ref:`alg-setup`), rồi đặt ``ca.crt`` vào volume ``pki`` dùng chung.
    Đây là *trust anchor* mà mọi service khác đọc. Node phục vụ cổng enroll để
    service xin chứng chỉ bằng token, và thực hiện ``register_user``
    (:prf:ref:`alg-register`).
 
-``attr-auth`` — :py:mod:`cryptcharm.services.aa`
+``attr-auth`` — :py:mod:`cryptcharm.services.attr_auth`
    Chạy :prf:ref:`alg-aa-setup` với danh sách thuộc tính trong
    ``config/attributes.json``. Thuộc tính của mỗi người dùng lấy từ
    **registry** trong file đó, không lấy theo client tự khai. Node quản lý
@@ -71,16 +71,16 @@ Vai trò của từng node
    chạy ``ctupdate`` (:prf:ref:`alg-update`), đúng như trong DAC-MACS, và chỉ
    cập nhật những dòng đang ở phiên bản cũ.
 
-``data-owner`` — :py:mod:`cryptcharm.services.owner`
+``data-owner`` — :py:mod:`cryptcharm.services.data_owner`
    Giữ CSDL nguồn (SQLite, tạo từ ``data/bank``). Giao diện web cho phép mã hóa
    và tải một bảng lên cloud, cũng như xem bản rõ. Trước mỗi lần mã hóa, owner
    lấy lại khóa công khai **hiện tại** của AA.
 
-``duser`` — :py:mod:`cryptcharm.services.duser`
+``data-user`` — :py:mod:`cryptcharm.services.data_user`
    Cổng web cho nhân viên. Node đăng nhập người dùng bằng mật khẩu và giữ khóa
    DAC-MACS của từng người. Mỗi lần người dùng truy cập, node đồng bộ khóa
    cập nhật với AA rồi giải mã các dòng mà người đó có quyền đọc.
 
-``log-node`` — :py:mod:`cryptcharm.services.lognode`
+``log-node`` — :py:mod:`cryptcharm.services.log_node`
    Ghi nhật ký sự kiện dạng JSON Lines. Tên node gửi được lấy từ chứng chỉ đã
    xác thực, nên một node không thể ghi log dưới danh nghĩa node khác.
