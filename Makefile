@@ -11,7 +11,7 @@ test-image:
 	docker build -f docker/Dockerfile --target test -t $(TEST_IMAGE) .
 
 test: test-image ## Run all tests inside Docker
-	docker run --rm -v "$(CURDIR)":/work -e PYTHONPATH=/work/src $(TEST_IMAGE) python -m pytest -q
+	docker run --rm --memory 2g --memory-swap 2g -v "$(CURDIR)":/work -e PYTHONPATH=/work/src $(TEST_IMAGE) python -m pytest -q
 
 test-local:      ## Run all tests with a local Charm install
 	PYTHONPATH=src $(PY) -m pytest -q

@@ -94,10 +94,16 @@ Chạy
          $ make env          # tạo .env với token/mật khẩu ngẫu nhiên
          $ make up           # docker compose up --build
          $ docker compose cp cert-auth:/pki/ca.crt ./ca.crt   # cho trình duyệt tin cậy
-         $ docker compose exec attr-auth python -m cryptcharm.services.aa revoke bob CENTRAL
+         $ docker compose exec attr-auth python -m cryptcharm.services.aa revoke admin HEAD-DIRECTOR
 
       Web: ``https://localhost:5000`` (data-owner) và
-      ``https://localhost:5001`` (duser); mật khẩu nằm trong ``.env``.
+      ``https://localhost:5001`` (duser), chỉ mở trên ``127.0.0.1``; mật khẩu
+      nằm trong ``.env``. Trên macOS, AirPlay Receiver chiếm cổng 5000: đặt
+      ``OWNER_HOST_PORT``/``DUSER_HOST_PORT`` trong ``.env`` (ví dụ 5050/5051).
+
+      Mỗi container bị giới hạn 512 MiB RAM (``mem_limit``); khi chạy, cả sáu
+      service dùng khoảng 150 MiB. PBC 0.5.14 được build từ mã nguồn (kiểm
+      SHA-256) vì Debian bookworm không có gói ``libpbc``.
 
    .. tab-item:: Không Docker
 

@@ -14,6 +14,9 @@ x-service: &service
     target: app
   image: crypt-charm:latest
   restart: unless-stopped
+  # RAM ceiling: 6 services x 512 MiB = 3 GiB at most (budget: 8 GB).
+  mem_limit: 512m
+  memswap_limit: 512m
   environment: &env
     LOG_LEVEL: ${LOG_LEVEL:-INFO}
     CA_FILE: /pki/ca.crt
@@ -81,7 +84,7 @@ services:
       - owner-data:/data
       - pki:/pki:ro
       - ./config:/config:ro
-    ports: ["5000:5000"]
+    ports: ["127.0.0.1:${OWNER_HOST_PORT:-5000}:5000"]
     depends_on: [attr-auth, cloud]
 
   duser:
@@ -96,7 +99,7 @@ services:
     volumes:
       - duser-data:/data
       - pki:/pki:ro
-    ports: ["5001:5001"]
+    ports: ["127.0.0.1:${DUSER_HOST_PORT:-5001}:5001"]
     depends_on: [attr-auth, cloud]
 
 volumes:

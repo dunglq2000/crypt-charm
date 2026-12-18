@@ -1,5 +1,6 @@
 # One image for every crypt-charm service (docker-compose picks the module to
-# run) and for the test runner. PBC comes from Debian, Charm is built once.
+# run) and for the test runner. PBC and Charm are built from source once
+# (Debian bookworm has no libpbc package).
 #
 #   docker build -f docker/Dockerfile -t crypt-charm .              # services
 #   docker build -f docker/Dockerfile --target test -t crypt-charm-test .
@@ -9,10 +10,20 @@ ARG PYTHON_IMAGE=python:3.11-slim-bookworm
 FROM ${PYTHON_IMAGE} AS charm-build
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-        build-essential git flex bison libgmp-dev libpbc-dev libssl-dev \
+        build-essential git wget ca-certificates flex bison libgmp-dev libssl-dev \
  && rm -rf /var/lib/apt/lists/*
+ARG PBC_VERSION=0.5.14
+ARG PBC_SHA256=772527404117587560080241cedaf441e5cac3269009cdde4c588a1dce4c23d2
+RUN wget -q https://crypto.stanford.edu/pbc/files/pbc-${PBC_VERSION}.tar.gz \
+ && echo "${PBC_SHA256}  pbc-${PBC_VERSION}.tar.gz" | sha256sum -c - \
+ && tar xzf pbc-${PBC_VERSION}.tar.gz \
+ && cd pbc-${PBC_VERSION} \
+ && ./configure --prefix=/usr/local \
+ && make -j"$(nproc)" && make install && ldconfig \
+ && cd .. && rm -rf pbc-${PBC_VERSION} pbc-${PBC_VERSION}.tar.gz
 # Pin a Charm commit/tag for reproducible builds (default branch otherwise).
 ARG CHARM_REF=
+RUN pip install --no-cache-dir pyparsing
 RUN git clone https://github.com/JHUISI/charm.git /src/charm \
  && cd /src/charm \
  && if [ -n "$CHARM_REF" ]; then git checkout "$CHARM_REF"; fi \
@@ -23,10 +34,11 @@ RUN git clone https://github.com/JHUISI/charm.git /src/charm \
 FROM ${PYTHON_IMAGE} AS base
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 RUN apt-get update \
- && apt-get install -y --no-install-recommends libgmp10 libpbc1 libssl3 \
+ && apt-get install -y --no-install-recommends libgmp10 libssl3 \
  && rm -rf /var/lib/apt/lists/*
-# Same PYTHON_IMAGE in both stages, so /usr/local/lib only differs by Charm.
+# Same PYTHON_IMAGE in both stages, so /usr/local/lib only differs by PBC + Charm.
 COPY --from=charm-build /usr/local/lib /usr/local/lib
+RUN ldconfig
 RUN pip install --no-cache-dir pyparsing
 COPY pyproject.toml /opt/cryptcharm/pyproject.toml
 COPY src /opt/cryptcharm/src
