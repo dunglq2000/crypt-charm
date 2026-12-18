@@ -127,7 +127,8 @@ sau. Khi xong một giai đoạn, cập nhật `docs/he-thong/*.rst` và file n�
   `CHARM_REF`.
 - Cổng web chỉ bind `127.0.0.1`.
 - Curve `SS512` (~80 bit) là pairing đối xứng mà DAC-MACS cần.
-- Mật khẩu Azure MySQL cũ đã nằm trong lịch sử git và cần được đổi trên Azure.
+- Mật khẩu Azure MySQL cũ còn trong lịch sử git, nhưng server đó không còn tồn tại
+  (người dùng xác nhận), nên không cần xử lý.
 
 ## Quy định về tài liệu
 

@@ -82,8 +82,8 @@ Hệ thống (tìm thấy ở giai đoạn 3)
 Còn lại
 -------
 
-* **Mật khẩu Azure MySQL cũ đã nằm trong lịch sử git** và cần được đổi trên
-  Azure.
+* Mật khẩu Azure MySQL cũ còn trong lịch sử git. Server đó không còn tồn tại,
+  nên mật khẩu không còn giá trị.
 * ``SS512`` chỉ cho khoảng 80 bit an toàn (:doc:`../ly-thuyet/nen-tang`).
 * Thu hồi không mã hóa lại các ô AES: người bị thu hồi đã lưu khóa nội dung
   của một dòng thì vẫn đọc được dòng đó (:doc:`../ly-thuyet/dac-macs`).
