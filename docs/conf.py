@@ -35,7 +35,7 @@ html_copy_source = False
 graphviz_output_format = "svg"
 
 # Charm cần libpbc/libgmp; mock để build tài liệu API ở máy không cài Charm.
-autodoc_mock_imports = ["charm"]
+autodoc_mock_imports = ["charm", "flask", "jinja2", "werkzeug"]
 autodoc_member_order = "bysource"
 autodoc_typehints = "description"
 

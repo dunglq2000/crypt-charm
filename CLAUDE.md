@@ -1,71 +1,90 @@
 # crypt-charm
 
-Hệ thống mẫu: mã hóa dữ liệu ngân hàng (SQL Server) trước khi đưa lên cloud (MySQL),
-kiểm soát truy cập bằng CP-ABE đa authority có thu hồi thuộc tính (DAC-MACS,
-Yang & Jia 2014) trên thư viện Charm. Mỗi vai trò (CA, AA, data owner, data user,
-log) là một container Docker. Chi tiết lý thuyết và kiến trúc: `docs/` (Sphinx).
+Hệ thống mẫu: mã hóa dữ liệu ngân hàng trước khi đưa lên cloud, kiểm soát truy cập
+bằng CP-ABE đa authority có thu hồi thuộc tính (DAC-MACS, Yang & Jia 2014) trên thư
+viện Charm. Có 6 service (cert-auth, attr-auth, cloud, data-owner, duser,
+log-node), chạy từ một image Docker hoặc trong một process (`devstack`). Chi tiết lý
+thuyết, giao thức, bảo mật: `docs/` (Sphinx).
 
 ## Quy tắc bắt buộc
 
-- **TLS 1.3 cho mọi kết nối giữa các node**, ở cả hai phía:
+- **TLS 1.3 cho mọi phiên trao đổi thông tin**, ở cả hai phía:
   `minimum_version = maximum_version = ssl.TLSVersion.TLSv1_3`. Không có cổng TCP
-  thường, kể cả log. Kết nối giữa các service dùng mTLS với chứng chỉ do CA của hệ
-  thống cấp, và kiểm tra hostname theo SAN = tên service. Mọi cổng mới phải có test
-  chứng minh rằng client TLS 1.2 và TCP thường bị từ chối.
-- **Mọi thao tác mật mã đi qua `src/cryptcharm`.** Không chép lại `MAABE` hay hàm
-  serialize vào service. Cần thêm gì thì thêm vào package, kèm unit test.
-- Gửi khóa AA cho owner bằng `public_authority()`, không bao giờ gửi `SK` hay `VK`.
-- Thuộc tính của người dùng lấy từ registry của AA, **không** lấy theo client tự khai.
-- Không ghi secret (mật khẩu DB, token) vào code. Đọc từ biến môi trường hoặc `.env`
-  (đã gitignore). Repo chỉ có `.env.example`.
-- SQL dùng tham số hóa; tên bảng phải nằm trong whitelist.
-- Một số file dùng CRLF (`database/db_.sql`, templates HTML): khi sửa phải giữ nguyên.
+  thường, kể cả log; web cũng là HTTPS TLS 1.3. Mọi kết nối giữa service dùng
+  `cryptcharm.net` (mTLS, CA của hệ thống, kiểm hostname = tên service). Mọi cổng
+  hoặc thao tác mới phải được thêm vào test "every port" trong
+  `tests/integration/test_stack.py`. Không thêm phụ thuộc cần kết nối ra ngoài
+  từ trình duyệt (ví dụ CDN).
+- **Mọi thao tác mật mã đi qua `src/cryptcharm`.** Không chép `MAABE` hay hàm
+  serialize vào nơi khác. Thêm gì thì thêm kèm unit test.
+- Gửi khóa AA ra ngoài chỉ bằng `public_authority()`, không bao giờ kèm `SK` hay `VK`.
+- Thuộc tính của người dùng lấy từ registry `config/attributes.json` (AA), **không**
+  theo client tự khai. Charm viết hoa tên thuộc tính, nên registry được chuẩn hóa
+  (`normalize_registry`). Tên thuộc tính không được có khoảng trắng.
+- Cập nhật bản mã khi thu hồi phải dùng `apply_cloud_update`, vốn kiểm tra phiên
+  bản theo từng dòng. Không bao giờ áp `UKc` vô điều kiện.
+- Mỗi handler phải gọi `require_peer` để phân quyền theo tên trong chứng chỉ client.
+- Không ghi secret vào code. Secret đọc từ env hoặc `.env` (gitignore; tạo bằng
+  `scripts/gen_env.py`). Repo chỉ có `.env.example`.
+- SQL dùng tham số hóa; tên bảng phải qua whitelist (`tables.json`, `TABLE_RE`).
+- DB là SQLite: DB nguồn là file nằm trong data-owner (không có phiên mạng); cloud
+  là service riêng lưu SQLite. Lựa chọn này do người dùng chọn (máy dev không có
+  MySQL hay SQL Server).
 
 ## Lệnh
 
 ```bash
-make base          # build image crypt-charm-base (Python 3.11 + PBC + Charm + cryptcharm)
-make test-unit     # unit test trong Docker
-make docs          # Sphinx -> docs/_build/html
-PYTHONPATH=src python -m pytest -q   # nếu máy có Charm (xem dưới)
+make test          # mọi test trong Docker
+make test-local    # PYTHONPATH=src pytest (cần Charm local)
+make devstack      # cả hệ thống trong 1 process, không Docker; gõ "revoke <user> <ATTR>"
+make env && make up    # docker compose; web https://localhost:5000 (owner), :5001 (duser)
+docker compose exec attr-auth python -m cryptcharm.services.aa revoke <user> <ATTR>
+make docs          # sphinx-build -W, phải sạch
 ```
 
-Chạy test ngoài Docker trên macOS: build PBC 0.5.14 và Charm (JHUISI/charm, nhánh
-mặc định, 0.63) vào một conda env Python 3.11. `configure.sh` của Charm đòi `wget`.
-Cần `pip install pyparsing`, và đặt `DYLD_LIBRARY_PATH=<env>/lib` khi chạy.
+Chạy ngoài Docker trên macOS: build PBC 0.5.14 và Charm (JHUISI/charm, 0.63) vào
+conda env Python 3.11 (`configure.sh` cần `wget`), `pip install pyparsing flask
+pytest`, đặt `DYLD_LIBRARY_PATH=<env>/lib`. `curl` của macOS (LibreSSL) không có cờ
+`--tlsv1.3`; dùng không cờ rồi xem `-v`.
 
 ## Cấu trúc
 
-- `src/cryptcharm/`: `abe/maabe.py` (DAC-MACS), `abe/serialization.py` (JSON có
-  tag `$e`/`$t`), `aes_gcm.py`, `hybrid.py` (mã hóa từng dòng: khóa AES =
-  SHA-256 KDF, AAD `"bảng|cột"`), `pki.py`.
-- `tests/unit/`: pytest. Một số test tái hiện lỗi của code cũ, đừng xóa.
-- `docker/base.Dockerfile`: base image chung cho mọi service.
-- `docs/`: Sphinx rST tiếng Việt (furo, sphinx_proof, sphinx_design, bibtex,
-  graphviz). Lý thuyết chỉ nhắc sơ AES, tập trung vào CP-ABE. Build với `-W`
-  phải sạch. Trích dẫn mới cần đối chiếu (DOI) trước khi thêm vào `refs.bib`.
+- `src/cryptcharm/`: `abe/` (DAC-MACS, serialize `$e`/`$t`), `aes_gcm.py`,
+  `hybrid.py` (KDF SHA-256, AAD `"bảng|cột"`, `versions` theo dòng), `pki.py`,
+  `net.py` (TLS 1.3/mTLS, khung `uint32 len || JSON`).
+- `src/cryptcharm/services/`: mỗi service có `build(settings)`, dùng chung cho
+  Docker, devstack và test, và `main()` đọc env. `common.py` lo enroll (token →
+  chứng chỉ, trust anchor `/pki/ca.crt`), `JsonStore` (ghi atomic, 0600),
+  `EventLog`.
+- Cổng: CA 7000 (enroll, server-auth) / 7001, AA 7100, cloud 7200, log 7400, web
+  5000/5001.
+- `config/`: `attributes.json` (thuộc tính + registry), `policies.json`.
+- `data/bank/`: `schema.sql` (SQLite) + CSV gốc (`tbTrans.csv` không có header).
+- `tests/unit`, `tests/integration` (devstack trên dữ liệu thu nhỏ). Một số test
+  tái hiện lỗi của code cũ, đừng xóa.
+- `docker/Dockerfile`: các stage `charm-build` → `base` → `app` | `test`.
+- `docs/`: Sphinx rST tiếng Việt. Trích dẫn mới phải đối chiếu DOI trước khi thêm
+  vào `refs.bib`.
 
-## Lịch sử và tiến độ tái cấu trúc
+## Lịch sử
 
-1. **Giai đoạn 1 (xong, nhánh `restructure/phase1-shared-crypto`)**: gom khoảng
-   10 bản `MAABE` và 5 bản `pki_helpers.py` vào `cryptcharm`; 46 unit test; base
-   image; xóa `cryptoproj/`, `enc_dec/`, `cloud/`, `bank-server/`; xóa code bị
-   comment trong `db_.sql`/templates; viết tài liệu Sphinx. Các lỗi đã sửa được
-   liệt kê ở `docs/he-thong/bao-mat.rst`.
-2. **Giai đoạn 2 (đang làm, nhánh `restructure/phase2-services`)**: thay
-   `socat` + `pwntools` bằng tầng mạng Python (`cryptcharm.net`: TLS 1.3, mTLS,
-   JSON có độ dài); chuyển các service sang `services/`; cloud DB là container
-   MySQL local (Azure chỉ còn là tùy chọn qua env); cấu hình qua env; xóa các thư
-   mục service cũ. Code bị comment trong service cũ biến mất cùng file cũ.
-3. **Giai đoạn 3**: test tích hợp trên `docker compose`; test bảo mật (TLS từng
-   cổng, bắt gói tin tìm canary bản rõ, quét cloud DB).
+1. **Giai đoạn 1** (nhánh `restructure/phase1-shared-crypto`): gom khoảng 10 bản
+   `MAABE` và 5 bản `pki_helpers.py` vào `cryptcharm`; unit test; xóa prototype cũ
+   (`cryptoproj/`, `enc_dec/`, `cloud/`, `bank-server/`); tài liệu Sphinx.
+2. **Giai đoạn 2** (nhánh `restructure/phase2-services`): `cryptcharm.net` thay
+   socat + pwntools (bản cũ **không** ép TLS 1.3; 1334/1335 là TCP thường); viết lại
+   mọi service; một image; SQLite; devstack; 111 test (unit + tích hợp + web).
+   Xóa các thư mục service cũ, nên code bị comment trong đó cũng mất theo. Danh
+   sách lỗi đã sửa: `docs/he-thong/bao-mat.rst`.
+3. **Giai đoạn 3** (chưa làm): chạy test tích hợp trên `docker compose`; container
+   tcpdump bắt gói tin rồi tìm canary bản rõ và xác nhận mọi luồng TCP là TLS 1.3.
 
 Mỗi giai đoạn làm trên một nhánh riêng; người dùng review rồi mới sang giai đoạn
 sau. Khi xong một giai đoạn, cập nhật `docs/he-thong/*.rst` và file này.
 
 ## Lưu ý đã biết
 
-- Curve `SS512` (~80 bit) là pairing đối xứng mà DAC-MACS cần, nên không đổi thẳng
-  sang BN254 được.
+- `docker/Dockerfile` và `docker-compose.yml` **chưa được build thử** (Docker daemon
+  trên máy dev đang tắt); mọi kiểm chứng tới nay chạy qua devstack.
+- Curve `SS512` (~80 bit) là pairing đối xứng mà DAC-MACS cần.
 - Mật khẩu Azure MySQL cũ đã nằm trong lịch sử git và cần được đổi trên Azure.
-- Docker daemon trên máy dev có lúc tắt; khi đó base image chưa được kiểm chứng.

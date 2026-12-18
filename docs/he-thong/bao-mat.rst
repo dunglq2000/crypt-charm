@@ -1,85 +1,81 @@
-Các vấn đề bảo mật đã biết
-==========================
+Các vấn đề bảo mật
+==================
 
-Danh sách dưới đây được ghi lại trong quá trình tái cấu trúc. Cột *Trạng thái*
-cho biết vấn đề đã được sửa trong ``cryptcharm`` hay đang chờ giai đoạn 2, khi
-các service được viết lại.
+Danh sách dưới đây ghi lại các vấn đề tìm thấy trong mã nguồn cũ và cách xử lý
+từng vấn đề trong quá trình tái cấu trúc.
 
-Đã sửa trong ``cryptcharm`` (giai đoạn 1)
------------------------------------------
+Mật mã (sửa ở giai đoạn 1)
+--------------------------
 
 .. list-table::
    :header-rows: 1
    :widths: 35 65
 
    * - Vấn đề
-     - Chi tiết
+     - Cách xử lý
    * - Khóa AES chỉ khoảng 84 bit
      - ``serialize(k)[:16]`` gồm tiền tố cố định ``3:`` cộng 14 ký tự base64.
-       Đã thay bằng KDF SHA-256 (:doc:`../ly-thuyet/ma-hoa-lai`).
+       Nay dẫn xuất bằng KDF SHA-256 (:doc:`../ly-thuyet/ma-hoa-lai`).
    * - Ô dữ liệu không gắn với vị trí
-     - Đám mây có thể hoán đổi cột hoặc chuyển dòng sang bảng khác mà không bị
-       phát hiện. Nay mỗi ô dùng AAD ``"bảng|cột"``.
+     - Nay mỗi ô dùng AAD ``"bảng|cột"``.
    * - ``KeyError`` khi thuộc tính lặp lại trong chính sách
-     - ``encrypt`` tra ``authAttrs`` bằng nhãn có chỉ số (``PROV5_0``).
+     - ``encrypt`` tra ``authAttrs`` theo tên thuộc tính đã bỏ chỉ số.
    * - ``ctupdate`` bỏ sót lần xuất hiện lặp lại
-     - Chỉ cập nhật đúng khóa trùng tên thuộc tính.
-   * - Thu hồi chỉ đúng với một người dùng còn quyền
-     - ``ukeygen`` cũ đổi phiên bản sau mỗi lần gọi.
+     - Cập nhật mọi nhãn có cùng thuộc tính.
+   * - Thu hồi chỉ đúng với một người còn quyền
+     - ``revoke`` đổi phiên bản một lần cho tất cả.
    * - ``deserialize_aa_PK`` đọc ``PK2`` từ ``PK1``
-     - Có trong ``revoke_attr.py`` và ``distribute_abe_privatekey.py``.
+     - Thay bằng serialize tổng quát.
    * - ``sign_csr`` chép mọi extension của CSR
-     - Một CSR xin ``BasicConstraints(ca=True)`` sẽ nhận được chứng chỉ CA con.
-       Nay chỉ chép SAN.
+     - Chỉ chép SAN; ``BasicConstraints(ca=False)``.
 
-Chờ giai đoạn 2
----------------
+Hệ thống (sửa ở giai đoạn 2)
+----------------------------
 
 .. list-table::
    :header-rows: 1
    :widths: 35 65
 
    * - Vấn đề
-     - Chi tiết
-   * - AA cấp khóa theo thuộc tính **tự khai**
-     - Cổng 2001 nhận ``uid`` và ``user_info`` (gồm cả danh sách thuộc tính)
-       từ client, rồi cấp USK cho đúng danh sách đó mà không đối chiếu với
-       thuộc tính đã đăng ký và không xác thực người gửi. Bất kỳ ai kết nối
-       được tới cổng 2001 đều xin được khóa cho mọi thuộc tính.
-   * - Khóa phiên bản ``VK`` bị công khai
-     - ``aa-publickeyabe.json`` chứa ``VK`` của mọi thuộc tính và được gửi
-       nguyên văn qua cổng 2000. Đám mây khi đã có ``VK`` và :math:`\UK_c` có
-       thể suy ra :math:`\gamma = (v - v')/(v \cdot \UK_{c,2})`.
-       :py:func:`~cryptcharm.abe.public_authority` đã loại bỏ ``VK``.
-   * - Khóa công khai không được cập nhật sau thu hồi
-     - Đoạn ghi ``aa-publickeyabe.json`` trong ``revoke_attr.py`` bị comment,
-       nên owner tiếp tục mã hóa dữ liệu **mới** bằng phiên bản cũ và người đã
-       bị thu hồi vẫn đọc được dữ liệu mới.
+     - Cách xử lý
+   * - Không phiên nào bắt buộc TLS 1.3; cổng 1334 (:math:`\UK_c`) và 1335
+       (log) là TCP thường
+     - Mọi cổng pin TLS 1.3 ở cả hai phía; web dùng HTTPS TLS 1.3; có test
+       cho từng cổng.
+   * - TLS không xác thực (``verify=0``, ``pwntools`` không kiểm chứng chỉ)
+     - mTLS với CA của hệ thống, kiểm tra hostname.
+   * - AA cấp khóa theo thuộc tính **tự khai**, không xác thực người gửi
+     - ``issue_keys`` chỉ nhận ``username`` từ peer ``duser``; thuộc tính lấy
+       từ registry.
+   * - Khóa phiên bản ``VK`` bị gửi kèm khóa công khai (cổng 2000)
+     - ``public_authority()``; có test.
+   * - Khóa công khai không được lưu lại sau thu hồi (dòng ghi file bị comment)
+     - ``revoke`` lưu authority mới ngay; owner lấy lại khóa trước mỗi lần mã
+       hóa.
+   * - :math:`\UK_c` áp lên **mọi** dòng, làm hỏng dòng mã hóa sau thu hồi
+     - Phiên bản theo từng dòng; cập nhật lũy đẳng.
    * - ``update_CT.py`` chỉ cập nhật bảng ``Bank``
-     - ``list_table = ['Bank']``: năm bảng còn lại không được cập nhật khi thu
-       hồi.
-   * - AA đọc và ghi khóa bí mật của người dùng
-     - ``revoke_attr.py`` sửa trực tiếp ``/home/user-*/user-secretkeyabe-*.json``.
-       Theo lược đồ, AA chỉ nên gửi :math:`\UK_s` cho người dùng.
-   * - TLS không xác thực
-     - Mọi listener đều đặt ``verify=0``; ``pwntools`` không kiểm tra chứng chỉ
-       server.
-   * - Kênh không mã hóa
-     - Cổng 1334 (:math:`\UK_c`) và 1335 (log) dùng TCP thường.
-       ``encrypt_table.py`` kết nối tới 2001 mà không bật TLS.
-   * - Secret nằm trong mã nguồn
-     - Mật khẩu SA của SQL Server và thông tin đăng nhập Azure MySQL được ghi
-       thẳng trong nhiều file và đã nằm trong lịch sử git. Cần **đổi mật khẩu**
-       trên Azure, không chỉ xóa khỏi code.
-   * - SQL ghép chuỗi
-     - ``update_CT.py`` và ``webapp.py`` ghép tên bảng và giá trị vào câu SQL
-       bằng f-string.
+     - Cloud cập nhật mọi dòng của mọi bảng.
+   * - AA sửa trực tiếp file khóa bí mật của người dùng
+     - AA chỉ gửi :math:`\UK_s`; khóa nằm ở duser.
+   * - Trang ``/userpage/<uid>`` không cần đăng nhập (IDOR); mật khẩu
+       ``admin``/``admin`` cố định trong code
+     - Session đăng nhập; mật khẩu ngẫu nhiên trong ``.env``.
+   * - Secret nằm trong mã nguồn; SQL ghép chuỗi
+     - Mọi secret nằm trong ``.env`` (gitignore); SQL tham số hóa, tên bảng
+       theo whitelist.
 
-Giới hạn của lược đồ
---------------------
+Còn lại
+-------
 
+* **Mật khẩu Azure MySQL cũ đã nằm trong lịch sử git** và cần được đổi trên
+  Azure.
 * ``SS512`` chỉ cho khoảng 80 bit an toàn (:doc:`../ly-thuyet/nen-tang`).
-* Thu hồi không mã hóa lại các ô AES; người bị thu hồi đã lưu khóa nội dung
+* Thu hồi không mã hóa lại các ô AES: người bị thu hồi đã lưu khóa nội dung
   của một dòng thì vẫn đọc được dòng đó (:doc:`../ly-thuyet/dac-macs`).
 * Cơ chế thu hồi của DAC-MACS đã được phân tích là có điểm yếu
   :cite:p:`hong2015comments`.
+* ``duser`` là cổng tin cậy: nó giữ khóa của mọi nhân viên và xác thực họ bằng
+  mật khẩu. Đây là đánh đổi để giữ giao diện web của bản gốc.
+* Web dùng server phát triển của Werkzeug. Môi trường thật nên đặt sau một
+  reverse proxy cấu hình TLS 1.3.

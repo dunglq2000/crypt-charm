@@ -280,7 +280,7 @@ khóa phiên bản mới :math:`v'_x \ne v_x`, rồi phân phát hai loại khó
 Đa authority trong cài đặt hiện tại
 -----------------------------------
 
-Bài báo cho phép một bản mã dùng thuộc tính của nhiều AA; khi đó
+Bài báo cho phép một bản mã dùng thuộc tính của nhiều AA. Khi đó
 :math:`C_1 = k \cdot \prod_{k} e(g,g)^{\alpha_k s}` và người dùng có một cặp
 :math:`(K, KS)` cho mỗi AA. Hệ thống hiện chỉ triển khai **một** AA, nên
 ``encrypt``/``decrypt`` nhận đúng một authority. Mở rộng sang nhiều AA không

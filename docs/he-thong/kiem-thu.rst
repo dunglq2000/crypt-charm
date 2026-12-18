@@ -2,21 +2,16 @@ Kiểm thử
 ========
 
 Trước đây việc kiểm thử được làm bằng tay với ``pwntools``: kết nối tới từng
-cổng, gửi dữ liệu, rồi nhìn log để đoán xem dữ liệu đi qua là bản rõ hay bản
-mã. Cách này không lặp lại được, không chạy tự động được, và dễ bỏ sót. Bộ
-kiểm thử mới chia làm ba tầng.
-
-Unit test
----------
-
-Nằm trong ``tests/unit``, chạy trực tiếp trên ``cryptcharm`` mà không cần
-container nào khác:
+cổng, gửi dữ liệu, rồi nhìn để đoán dữ liệu đi qua là bản rõ hay bản mã. Bộ
+kiểm thử mới chạy tự động hoàn toàn:
 
 .. code-block:: console
 
-   $ make test-unit
-   # hoặc, nếu máy đã có Charm:
-   $ PYTHONPATH=src python -m pytest -q
+   $ make test          # trong Docker
+   $ make test-local    # nếu máy có Charm
+
+Unit test (``tests/unit``)
+--------------------------
 
 .. list-table::
    :header-rows: 1
@@ -25,58 +20,56 @@ container nào khác:
    * - File
      - Kiểm tra
    * - ``test_maabe.py``
-     - :prf:ref:`thm-correct` với nhiều tập thuộc tính; từ chối người không
-       đủ thuộc tính; chống thông đồng; chính sách có thuộc tính lặp lại; thu
-       hồi với nhiều người dùng còn quyền (:prf:ref:`thm-revocation`);
-       :math:`\UK_s` gắn với từng người; bản mã mới sau thu hồi.
+     - :prf:ref:`thm-correct`; từ chối người không đủ thuộc tính; chống thông
+       đồng; thuộc tính lặp lại trong chính sách; thu hồi với nhiều người còn
+       quyền (:prf:ref:`thm-revocation`); :math:`\UK_s` gắn với từng người.
    * - ``test_serialization.py``
-     - Round-trip mọi đối tượng của lược đồ; đối tượng sau khi deserialize vẫn
-       giải mã được; phần công khai của authority không chứa
-       :math:`\alpha, \beta, \gamma, v_x`.
+     - Round-trip mọi đối tượng; phần công khai của authority không chứa bí
+       mật.
    * - ``test_hybrid.py``
-     - Round-trip một dòng có tiếng Việt và giá trị ``NULL``; không có bản rõ
-       trong dữ liệu lưu; mỗi dòng có khóa và nonce mới; phát hiện hoán đổi ô
-       hoặc chuyển dòng sang bảng khác; thu hồi qua ``update_row_key``.
-   * - ``test_aes_gcm.py``
-     - Round-trip; phát hiện sửa tag, bản mã, nonce, cắt ngắn, sai khóa, sai
-       AAD.
-   * - ``test_pki.py``
-     - Chứng chỉ do CA cấp thì hợp lệ; chứng chỉ của CA khác hoặc đã hết hạn
-       bị từ chối; CSR không xin được quyền CA; khóa riêng PEM có và không có
-       passphrase.
+     - Mã hóa/giải mã một dòng; không có bản rõ; phát hiện hoán đổi ô hoặc
+       chuyển bảng; cập nhật có phiên bản: lũy đẳng, không đụng dòng mới, và
+       một test ghi lại việc cập nhật vô điều kiện (cách cũ) làm hỏng dữ liệu.
+   * - ``test_aes_gcm.py``, ``test_pki.py``
+     - AEAD; chứng chỉ, CSR không xin được quyền CA.
+   * - ``test_net.py``
+     - TLS 1.3 được thương lượng; client TLS 1.2 và server TLS 1.2 bị từ
+       chối; TCP thường không nhận được phản hồi; thiếu chứng chỉ client,
+       chứng chỉ của CA khác, sai hostname đều bị từ chối; phân quyền theo
+       peer; lỗi nội bộ không bị lộ; frame quá lớn bị từ chối.
 
-Một số test được viết để **tái hiện lỗi của mã nguồn cũ**. Chẳng hạn
-``test_repeated_attribute_in_policy`` làm code cũ crash với
-``KeyError: 'PROV5_0'``, và ``test_csr_cannot_request_ca_rights`` thất bại với
-``sign_csr`` cũ.
+Test tích hợp (``tests/integration``)
+-------------------------------------
 
-Kiểm thử tích hợp (giai đoạn 3)
--------------------------------
+Dựng **toàn bộ hệ thống** trong một process bằng ``devstack``. Các service
+vẫn nói chuyện với nhau qua socket TLS 1.3 mTLS thật, dùng bộ dữ liệu ngân
+hàng thu nhỏ.
 
-Dựng toàn bộ hệ thống bằng ``docker-compose.test.yml``, rồi chạy các luồng ở
-:doc:`giao-thuc` từ đầu đến cuối: đăng ký, cấp khóa, mã hóa sáu bảng, giải mã
-và so sánh với dữ liệu CSV gốc, thu hồi rồi kiểm tra người bị thu hồi không
-còn đọc được.
+``test_stack.py``
+   * Owner mã hóa, ``admin`` đọc lại đúng từng ô so với CSDL nguồn; ``user``
+     (không có thuộc tính địa bàn) không đọc được dòng nào.
+   * File SQLite của cloud không chứa tên, số CMND hay email nào.
+   * Thu hồi end-to-end: người bị thu hồi mất quyền ngay; người còn quyền vẫn
+     đọc được, kể cả qua hai lần thu hồi liên tiếp; bảng mã hóa *sau* khi thu
+     hồi đọc được bằng khóa mới.
+   * Phân quyền: bảy tổ hợp (peer, thao tác) bị cấm, ví dụ duser gọi
+     ``put_table``; AA bỏ qua thuộc tính do client tự khai; khóa công khai
+     không chứa ``VK``; enroll với token sai hoặc CN sai bị từ chối.
+   * **Trên mọi cổng của hệ thống**: thương lượng ra ``TLSv1.3``; client
+     TLS 1.2 bị từ chối; TCP thường không nhận được phản hồi; các cổng service
+     đòi chứng chỉ client.
+   * log-node ghi đúng tên peer đã xác thực.
 
-Kiểm thử bảo mật (giai đoạn 3)
-------------------------------
+``test_web.py``
+   Bắt buộc đăng nhập; sai mật khẩu; cờ cookie; luồng mã hóa trên web owner
+   và xem bảng trên web duser (hiện "không có quyền" cho dòng không được
+   đọc); từ chối bảng ngoài whitelist; HTTPS thật chỉ chấp nhận TLS 1.3.
 
-Thay cho việc dùng ``pwntools`` nhìn bằng mắt, kiểm thử bảo mật gồm ba phần:
+Giai đoạn 3 (dự kiến)
+---------------------
 
-TLS trên từng cổng
-   Với mỗi cổng trong bảng cổng, thực hiện TLS handshake có kiểm tra chứng chỉ
-   theo CA của hệ thống, và kỳ vọng thành công. Sau đó thử kết nối TCP thường
-   và kỳ vọng bị từ chối, rồi thử TLS với chứng chỉ client do CA khác cấp và
-   cũng kỳ vọng bị từ chối.
-
-Bắt gói tin tìm bản rõ
-   Một container ``tcpdump`` gắn vào mạng compose ghi lại toàn bộ lưu lượng
-   trong khi các luồng tích hợp chạy. Sau đó test tìm trong file ``.pcap`` các
-   **canary** đã biết trước: tên và số CMND trong ``tbCus.csv``, số tài khoản,
-   chuỗi ``-----BEGIN PRIVATE KEY``, và các khóa JSON của USK (``"AK"``,
-   ``"KS"``). Chỉ cần một canary xuất hiện là test thất bại.
-
-Quét cloud DB
-   Đọc mọi cột của mọi bảng trên MySQL rồi kiểm tra hai điều: mỗi ô giải mã
-   base64 được thành một blob AES-GCM đúng định dạng, và không ô nào chứa
-   canary.
+* Chạy bộ test tích hợp trên ``docker compose`` (cùng các bước, đổi hostname).
+* **Bắt gói tin**: một container ``tcpdump`` gắn vào mạng compose ghi lại lưu
+  lượng trong khi chạy các luồng, rồi test tìm trong ``.pcap`` các canary (tên
+  khách hàng, số CMND, ``-----BEGIN PRIVATE KEY``, ``"AK"``). Đồng thời kiểm
+  tra mọi luồng TCP trong pcap đều bắt đầu bằng TLS 1.3 handshake.

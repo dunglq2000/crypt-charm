@@ -13,108 +13,97 @@ Tiến độ tái cấu trúc
      - Trạng thái
    * - 1
      - Package dùng chung ``cryptcharm`` cho CP-ABE, AES-GCM, mã hóa lai và
-       PKI; unit test; base image Docker; xóa các thư mục prototype cũ.
+       PKI; unit test; xóa các thư mục prototype cũ.
      - :bdg-success:`xong`
    * - 2
-     - Viết lại tầng mạng (thay ``socat`` + ``pwntools``); chuyển các service
-       sang ``services/`` dùng ``cryptcharm``; cấu hình qua biến môi trường;
-       MySQL local thay cho Azure.
-     - :bdg-warning:`dự kiến`
+     - Tầng mạng TLS 1.3 + mTLS thay cho ``socat`` + ``pwntools``; viết lại
+       mọi service trên ``cryptcharm``; một image Docker; SQLite cho CSDL nguồn
+       và cloud; chạy được không cần Docker (``devstack``); test tích hợp.
+     - :bdg-success:`xong`
    * - 3
-     - Kiểm thử tích hợp bằng ``docker compose``; kiểm thử bảo mật (TLS từng
-       cổng, bắt gói tin tìm bản rõ, quét cloud DB).
+     - Kiểm thử trên ``docker compose``; bắt gói tin tìm bản rõ.
      - :bdg-warning:`dự kiến`
 
 Cây thư mục
 -----------
 
-.. tab-set::
+.. code-block:: text
 
-   .. tab-item:: Hiện tại (sau giai đoạn 1)
+   crypt-charm/
+   ├── src/cryptcharm/
+   │   ├── abe/                  # DAC-MACS + serialize
+   │   ├── aes_gcm.py  hybrid.py  pki.py
+   │   ├── net.py                # TLS 1.3 / mTLS, khung JSON
+   │   └── services/
+   │       ├── common.py         # cấu hình, state, enroll, log
+   │       ├── ca.py  aa.py  cloud.py  owner.py  duser.py  lognode.py
+   │       ├── web.py            # Flask: đăng nhập, HTTPS TLS 1.3
+   │       ├── devstack.py       # chạy cả hệ thống trong một process
+   │       └── templates/
+   ├── config/
+   │   ├── attributes.json       # thuộc tính + registry người dùng (AA)
+   │   └── policies.json         # chính sách theo bảng (data-owner)
+   ├── data/bank/                # schema.sql (SQLite) + CSV gốc
+   ├── tests/
+   │   ├── unit/                 # thuật toán, tầng mạng
+   │   └── integration/          # cả hệ thống, phân quyền, TLS từng cổng, web
+   ├── docker/Dockerfile         # charm-build → base → app | test
+   ├── docker-compose.yml
+   ├── scripts/gen_env.py        # sinh .env với secret ngẫu nhiên
+   ├── docs/
+   ├── Makefile
+   └── pyproject.toml
 
-      .. code-block:: text
-
-         crypt-charm/
-         ├── src/cryptcharm/          # package dùng chung (mới)
-         │   ├── abe/
-         │   │   ├── maabe.py         # lược đồ DAC-MACS
-         │   │   └── serialization.py # JSON <-> phần tử Charm
-         │   ├── aes_gcm.py
-         │   ├── hybrid.py            # mã hóa/giải mã một dòng
-         │   └── pki.py               # CA, CSR, chứng chỉ
-         ├── tests/unit/              # unit test (pytest)
-         ├── docker/base.Dockerfile   # Python + PBC + Charm + cryptcharm
-         ├── docs/                    # tài liệu này
-         ├── attr-auth/  cert-auth/  bank-server-app/  duser/  log_node/
-         │                            # service cũ, chưa dùng cryptcharm
-         ├── database/                # SQL Server + dữ liệu CSV
-         ├── docker-compose.yml
-         ├── pyproject.toml
-         └── Makefile
-
-   .. tab-item:: Mục tiêu (sau giai đoạn 3)
-
-      .. code-block:: text
-
-         crypt-charm/
-         ├── src/cryptcharm/          # + net.py (tầng mạng), config.py
-         ├── services/
-         │   ├── cert-auth/           # Dockerfile (FROM base) + app/
-         │   ├── attr-auth/
-         │   ├── data-owner/
-         │   ├── duser/
-         │   ├── log-node/
-         │   └── database/
-         ├── tests/
-         │   ├── unit/
-         │   ├── integration/         # chạy trên docker compose
-         │   └── security/            # TLS, pcap, cloud DB
-         ├── docker/base.Dockerfile
-         ├── docker-compose.yml
-         ├── docker-compose.test.yml
-         ├── .env.example
-         └── docs/
+Mỗi service là một module ``cryptcharm.services.*`` có ``build()``, dùng cho
+cả Docker lẫn ``devstack`` và test, và ``main()``, đọc cấu hình từ biến môi
+trường. Nhờ đó cùng một đoạn mã chạy cả trong container lẫn trong pytest.
 
 Package ``cryptcharm``
 ----------------------
-
-Trước giai đoạn 1, lớp ``MAABE`` bị chép khoảng mười lần vào các script, và
-``pki_helpers.py`` có năm bản khác nhau. Các bản này lệch nhau ở những chỗ quan
-trọng: có bản mã hóa khóa riêng bằng passphrase, có bản không; có bản đọc
-``updatekey_cloud.json``, có bản đọc ``UpdateKey_Cloud.json``. Package
-``cryptcharm`` thay thế toàn bộ:
 
 .. list-table::
    :header-rows: 1
    :widths: 30 70
 
    * - Module
-     - Thay cho
-   * - ``cryptcharm.abe.maabe``
-     - mọi lớp ``MAABE`` trong ``*/register_*.py``, ``setup_aa_abekey.py``,
-       ``distribute_*.py``, ``revoke_attr.py``, ``encrypt_table.py``,
-       ``decrypt_table.py``, ``cp_abe_services.py``
-   * - ``cryptcharm.abe.serialization``
-     - khoảng 20 hàm ``serialize_*``/``Deserialize_*`` viết tay cho từng cấu
-       trúc
-   * - ``cryptcharm.aes_gcm``
-     - ``aes_gcm_128_helpers.py``, ``AES_GCM_TEST.py``
-   * - ``cryptcharm.hybrid``
-     - ``encrypt_datarow``, ``decrypt_datarow``, ``ct_update``
-   * - ``cryptcharm.pki``
+     - Thay cho (mã nguồn cũ)
+   * - ``abe.maabe``
+     - khoảng 10 bản lớp ``MAABE`` chép trong các script
+   * - ``abe.serialization``
+     - khoảng 20 hàm ``serialize_*``/``Deserialize_*``
+   * - ``aes_gcm``, ``hybrid``
+     - ``aes_gcm_128_helpers.py``, ``encrypt_table.py``, ``decrypt_table.py``,
+       ``cp_abe_services.py``, ``update_CT.py``
+   * - ``pki``
      - năm bản ``pki_helpers.py``
+   * - ``net``
+     - ``multisocat.py`` + ``socat`` + ``pwntools``
+   * - ``services.*``
+     - các thư mục ``attr-auth/``, ``cert-auth/``, ``bank-server-app/``,
+       ``duser/``, ``log_node/``, ``database/``
 
-Cách serialize mới là tổng quát: mọi phần tử Charm được ghi thành
-``{"$e": "..."}`` và mọi tuple thành ``{"$t": [...]}``. Nhờ vậy một cặp hàm
-``dumps``/``loads`` dùng được cho mọi khóa, bản mã và khóa cập nhật. Cách này
-cũng loại bỏ cả một lớp lỗi kiểu "deserialize ``PK2`` từ ``PK1``" (xem
-:doc:`bao-mat`).
+Chạy
+----
 
-Build và chạy
--------------
+.. tab-set::
 
-.. code-block:: console
+   .. tab-item:: Docker
 
-   $ make base          # build image crypt-charm-base
-   $ make test-unit     # chạy unit test trong Docker
-   $ make docs          # build tài liệu này vào docs/_build/html
+      .. code-block:: console
+
+         $ make env          # tạo .env với token/mật khẩu ngẫu nhiên
+         $ make up           # docker compose up --build
+         $ docker compose cp cert-auth:/pki/ca.crt ./ca.crt   # cho trình duyệt tin cậy
+         $ docker compose exec attr-auth python -m cryptcharm.services.aa revoke bob CENTRAL
+
+      Web: ``https://localhost:5000`` (data-owner) và
+      ``https://localhost:5001`` (duser); mật khẩu nằm trong ``.env``.
+
+   .. tab-item:: Không Docker
+
+      .. code-block:: console
+
+         $ make devstack     # cần Charm cài sẵn
+         # in ra địa chỉ, mật khẩu và đường dẫn ca.crt; gõ "revoke <user> <ATTR>"
+
+      Trạng thái lưu trong ``.devstack/`` và được giữ lại giữa các lần chạy.

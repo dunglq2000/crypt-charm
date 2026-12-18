@@ -1,99 +1,119 @@
 Giao thức giữa các node
 =======================
 
-.. note::
+Tầng vận chuyển
+---------------
 
-   Trang này mô tả giao thức **hiện tại**: mỗi cổng là một tiến trình
-   ``socat`` gọi một script Python đọc stdin và ghi stdout. Phía client dùng
-   ``pwntools`` theo kiểu "chờ dấu nhắc rồi gửi" (``sendlineafter``). Giai đoạn
-   2 thay toàn bộ cơ chế này bằng một tầng mạng Python thống nhất, gồm TLS có
-   xác thực chứng chỉ hai chiều và thông điệp JSON có độ dài; trang này sẽ được
-   cập nhật khi giai đoạn 2 hoàn thành.
+:py:mod:`cryptcharm.net` thay cho ``socat`` + ``pwntools`` của phiên bản cũ.
 
-Bảng cổng
----------
+* **TLS 1.3 bắt buộc** ở cả server lẫn client. Client TLS 1.2, server TLS 1.2
+  và kết nối TCP thường đều bị từ chối, và mỗi trường hợp có test riêng.
+* **mTLS** trên mọi cổng service: server yêu cầu chứng chỉ client do CA của hệ
+  thống cấp; client kiểm tra chứng chỉ server và hostname (SAN = tên service).
+  Ngoại lệ duy nhất là cổng enroll của CA (7000): chỉ server xác thực, vì client
+  chưa có chứng chỉ; client được xác thực bằng token.
+* **Khung thông điệp**: ``uint32`` big-endian độ dài, theo sau là JSON UTF-8,
+  tối đa 16 MiB. Yêu cầu có dạng ``{"op", "params"}``, phản hồi có dạng
+  ``{"ok": true, "result"}`` hoặc ``{"ok": false, "error"}``. Lỗi nội bộ không
+  bao giờ được gửi về cho peer.
+* **Phân quyền** theo tên trong chứng chỉ client (``require_peer``).
+
+Enroll và trust anchor
+----------------------
+
+#. ``cert-auth`` sinh CA và ghi ``ca.crt`` vào volume ``pki``. Volume này được
+   mount **chỉ đọc** vào mọi service khác.
+#. Mỗi service sinh khóa RSA và CSR (CN và SAN là tên service), rồi gọi
+   ``enroll`` kèm token trong ``.env``. CA kiểm tra token (so sánh hằng thời
+   gian), kiểm tra CN và SAN khớp với danh tính, rồi ký chứng chỉ 30 ngày.
+   Chứng chỉ chỉ chứa SAN, ``BasicConstraints(ca=False)`` và EKU
+   server/client auth.
+#. Service dùng lại chứng chỉ khi khởi động lại, và tự enroll lại nếu chứng chỉ
+   còn dưới 7 ngày.
+
+Bảng thao tác
+-------------
 
 .. list-table::
    :header-rows: 1
-   :widths: 10 18 20 12 40
+   :widths: 14 22 20 44
 
    * - Cổng
-     - Server
-     - Client
-     - TLS
+     - Thao tác
+     - Peer được phép
      - Nội dung
-   * - 1337
-     - cert-auth
-     - attr-auth
-     - có, ``verify=0``
-     - Đăng ký AA: CSR → ``aid``, chứng chỉ, :math:`\GPP`.
-   * - 1338
-     - cert-auth
-     - duser, bank-server-app
-     - có, ``verify=0``
-     - Đăng ký người dùng: CSR → ``uid``, :math:`\GPP`, chứng chỉ,
-       ``user_keys``.
-   * - 1339
-     - attr-auth
-     - cert-auth
-     - có, ``verify=0``
-     - CA chuyển ``user_record`` của người dùng mới cho AA.
-   * - 1340
-     - attr-auth
+   * - 7000
+     - ``enroll``
+     - (token)
+     - CSR → chứng chỉ.
+   * - 7001
+     - ``get_gpp``
+     - mọi service
+     - :math:`\GPP`.
+   * - 7001
+     - ``register_user``
      - duser
-     - có, ``verify=0``
-     - Người dùng khai báo tập thuộc tính.
-   * - 2000
-     - attr-auth
-     - bank-server-app
-     - có, ``verify=0``
-     - Gửi khóa công khai của AA (**kèm cả** ``VK``, xem :doc:`bao-mat`).
-   * - 2001
-     - attr-auth
+     - CA sinh khóa toàn cục, gửi ``user_record`` cho AA (``add_user``), rồi
+       trả ``user_keys``.
+   * - 7100
+     - ``public_authority``
+     - data-owner, duser
+     - ``public_authority()`` (không có SK, VK) và bảng phiên bản.
+   * - 7100
+     - ``add_user``
+     - cert-auth
+     - Lưu ``user_record``.
+   * - 7100
+     - ``issue_keys``
      - duser
-     - có, ``verify=0``
-     - ``uid`` + ``user_info`` → USK.
-   * - 1334
-     - bank-server-app
+     - USK cho các thuộc tính mà **registry** gán cho người dùng.
+   * - 7100
+     - ``get_updates``
+     - duser
+     - Chuỗi :math:`\UK_s` từ phiên bản đang giữ tới hiện tại; danh sách
+       thuộc tính bị thu hồi.
+   * - 7100
+     - ``revoke``
      - attr-auth
-     - **không**
-     - :math:`\UK_c` khi thu hồi.
-   * - 1335
-     - log_node
-     - mọi node
-     - **không**
-     - Bản ghi nhật ký.
+     - Chỉ gọi được từ chính host AA (lệnh quản trị).
+   * - 7200
+     - ``put_table``
+     - data-owner
+     - Lưu bảng mã hóa, gửi theo lô 500 dòng.
+   * - 7200
+     - ``list_tables``, ``get_table``
+     - data-owner, duser
+     - Đọc bản mã, có phân trang.
+   * - 7200
+     - ``apply_ct_update``
+     - attr-auth
+     - Cloud chạy ``ctupdate`` cho các dòng đang ở phiên bản ``from``.
+   * - 7400
+     - ``log``
+     - mọi service
+     - Ghi một sự kiện.
+   * - 5000, 5001
+     - HTTPS
+     - trình duyệt
+     - Giao diện web, TLS 1.3, có đăng nhập; cookie ``Secure``, ``HttpOnly``,
+       ``SameSite=Strict``.
 
-``verify=0`` nghĩa là server không yêu cầu chứng chỉ client, còn ``pwntools``
-mặc định không kiểm tra chứng chỉ server. Vì vậy TLS ở đây chỉ chống được nghe
-lén thụ động, không chống được giả mạo.
+Thu hồi và phiên bản
+--------------------
 
-Các luồng chính
----------------
+AA giữ một bộ đếm phiên bản cho từng thuộc tính. Mỗi dòng trên cloud ghi lại
+phiên bản của mọi thuộc tính trong chính sách của nó. Khi chạy
+``docker compose exec attr-auth python -m cryptcharm.services.aa revoke bob CENTRAL``:
 
-Khởi tạo
-   CA sinh chứng chỉ và :math:`\GPP` (:prf:ref:`alg-setup`). AA đăng ký với CA
-   (1337) rồi chạy :prf:ref:`alg-aa-setup`.
-
-Đăng ký người dùng
-   ``duser`` sinh khóa RSA và CSR, rồi gửi CSR lên 1338. CA trả về ``uid``,
-   :math:`\GPP`, chứng chỉ và ``user_keys``, đồng thời gửi ``user_record`` sang
-   AA qua 1339. ``duser`` khai báo thuộc tính ở 1340.
-
-Cấp khóa
-   ``duser`` gửi ``uid`` và tập thuộc tính tới 2001. AA chạy
-   :prf:ref:`alg-keygen` rồi trả về USK.
-
-Mã hóa và tải lên
-   ``bank-server-app`` lấy khóa công khai của AA từ 2000, đọc bảng từ SQL
-   Server, rồi gọi ``encrypt_row`` cho từng dòng với chính sách
-   ``((HEAD-DIRECTOR or CIO) and (CENTRAL or PROV5))`` và ghi lên MySQL.
-
-Tải về và giải mã
-   ``duser`` đọc bảng trên MySQL rồi gọi ``decrypt_row`` cho từng dòng.
-
-Thu hồi
-   Quản trị viên chạy ``revoke_attr.py`` trên AA, chọn người dùng và thuộc
-   tính cần thu hồi. AA tính :math:`\UK_s` cho từng người dùng còn quyền và
-   gửi :math:`\UK_c` tới 1334. ``bank-server-app`` chạy ``update_CT.py`` để
-   cập nhật cột khóa trên MySQL (:prf:ref:`alg-update`).
+#. AA bỏ ``CENTRAL`` khỏi registry của ``bob`` rồi chạy
+   :prf:ref:`alg-rotate`. Phiên bản tăng từ :math:`n` lên :math:`n+1`, và khóa
+   công khai mới được **lưu ngay**, nên các lần mã hóa sau dùng phiên bản mới.
+#. AA tính :math:`\UK_s` cho mọi người dùng còn giữ ``CENTRAL`` và lưu lại.
+#. AA xếp :math:`\UK_c` (kèm ``from = n``, ``to = n+1``) vào hàng đợi, rồi đẩy
+   tới cloud theo thứ tự; nếu cloud không phản hồi thì thử lại mỗi 10 giây.
+#. Cloud chỉ cập nhật các dòng có ``versions["CENTRAL"] == n``. Thao tác này
+   lũy đẳng, và không đụng tới dòng mã hóa sau khi thu hồi. Mã nguồn cũ cập
+   nhật **mọi** dòng và làm hỏng những dòng đó.
+#. Lần tới khi người dùng truy cập, ``duser`` gọi ``get_updates``: người còn
+   quyền nhận chuỗi :math:`\UK_s` để ``skupdate``, còn ``bob`` bị bỏ
+   :math:`AK_{\texttt{CENTRAL}}`.

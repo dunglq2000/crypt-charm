@@ -37,25 +37,25 @@ Các vai trò
      - Nhiệm vụ
    * - Certificate Authority (CA)
      - ``cert-auth``
-     - Sinh tham số toàn cục :math:`\GPP`; cấp chứng chỉ X.509 và định danh
-       ``uid`` cho người dùng và authority; sinh khóa toàn cục của người dùng.
+     - Sinh tham số toàn cục :math:`\GPP`; cấp chứng chỉ X.509 cho mọi
+       service; sinh khóa toàn cục của người dùng.
    * - Attribute Authority (AA)
      - ``attr-auth``
      - Quản lý một tập thuộc tính; cấp khóa bí mật thuộc tính cho người dùng;
        thực hiện thu hồi thuộc tính (sinh khóa cập nhật).
    * - Data owner
-     - ``bank-server-app``
-     - Đọc dữ liệu gốc từ SQL Server nội bộ, mã hóa từng dòng rồi đẩy lên đám
-       mây; nhận khóa cập nhật để cập nhật bản mã khi có thu hồi.
+     - ``data-owner``
+     - Giữ CSDL gốc (SQLite nội bộ), mã hóa từng dòng rồi đẩy lên đám mây.
    * - Data user
      - ``duser``
-     - Đăng ký, nhận khóa, tải bản mã từ đám mây về và giải mã.
+     - Cổng web cho nhân viên: đăng ký, nhận khóa, tải bản mã về và giải mã.
    * - Cloud
-     - MySQL
-     - Chỉ lưu bản mã. Được giả định *trung thực nhưng tò mò*
-       (honest-but-curious): làm đúng giao thức nhưng sẽ đọc mọi thứ nó thấy.
+     - ``cloud``
+     - Chỉ lưu bản mã và cập nhật bản mã khi có thu hồi. Được giả định *trung
+       thực nhưng tò mò* (honest-but-curious): làm đúng giao thức nhưng sẽ đọc
+       mọi thứ nó thấy.
    * - Log
-     - ``log_node``
+     - ``log-node``
      - Ghi nhật ký sự kiện của các node.
 
 Mô hình tin cậy
@@ -64,9 +64,10 @@ Mô hình tin cậy
 * CA được tin cậy hoàn toàn nhưng **không** tham gia giải mã: CA không giữ khóa
   thuộc tính nào nên tự nó không đọc được dữ liệu.
 * Mỗi AA được tin cậy với các thuộc tính mà nó quản lý.
-* Đám mây và mạng là bên tấn công thụ động: mọi thứ đi qua đám mây và mọi gói
-  tin trên mạng đều coi như bị lộ. Đây chính là điều bộ kiểm thử bảo mật kiểm
-  tra (xem :doc:`he-thong/kiem-thu`).
+* Đám mây là bên tấn công thụ động: mọi thứ lưu trên đám mây coi như bị lộ.
+  Mạng là bên tấn công chủ động, nên mọi phiên trao đổi thông tin dùng
+  **TLS 1.3** có xác thực hai chiều (xem :doc:`he-thong/giao-thuc` và
+  :doc:`he-thong/kiem-thu`).
 * Người dùng có thể **thông đồng**: hai người, mỗi người thỏa một nửa chính
   sách, không được phép gộp khóa để giải mã (xem
   :prf:ref:`thm-collusion`).
