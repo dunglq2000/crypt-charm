@@ -90,8 +90,8 @@ Bảng thao tác
      - Cloud chạy ``ctupdate`` cho các dòng đang ở phiên bản ``from``.
    * - 7400
      - ``log``
-     - mọi service
-     - Ghi một sự kiện.
+     - cert-auth, attr-auth, cloud, data-owner, data-user
+     - Ghi một sự kiện kèm tên peer đã xác thực.
    * - 5000, 5001
      - HTTPS
      - trình duyệt

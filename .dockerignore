@@ -3,3 +3,7 @@
 **/*.pyc
 .pytest_cache
 docs/_build
+.compose-test
+.devstack
+.env
+.vscode

@@ -21,8 +21,11 @@ Tiến độ tái cấu trúc
        và cloud; chạy được không cần Docker (``devstack``); test tích hợp.
      - :bdg-success:`xong`
    * - 3
-     - Kiểm thử trên ``docker compose``; bắt gói tin tìm bản rõ.
-     - :bdg-warning:`dự kiến`
+     - Kiểm thử trên ``docker compose`` thật; sniffer bắt mọi gói tin trên
+       bridge, kiểm mọi phiên là TLS 1.3 và không có canary hay secret nào
+       trên đường truyền; thống nhất tên (một service, một tên); thêm tài
+       khoản ``manager``.
+     - :bdg-success:`xong`
 
 Cây thư mục
 -----------
@@ -44,13 +47,17 @@ Cây thư mục
    ├── config/
    │   ├── attributes.json       # thuộc tính + registry người dùng (AA)
    │   └── policies.json         # chính sách theo bảng (data-owner)
-   ├── data/bank/                # schema.sql (SQLite) + CSV gốc
+   ├── data/bank/                # schema.sql (SQLite) + <Bảng>.csv
    ├── tests/
-   │   ├── unit/                 # thuật toán, tầng mạng
-   │   └── integration/          # cả hệ thống, phân quyền, TLS từng cổng, web
+   │   ├── unit/                 # thuật toán, tầng mạng, bộ phân tích pcap
+   │   ├── integration/          # cả hệ thống, phân quyền, TLS từng cổng, web
+   │   └── compose/              # chạy trong container tester; capture.py
    ├── docker/Dockerfile         # charm-build → base → app | test
    ├── docker-compose.yml
-   ├── scripts/gen_env.py        # sinh .env với secret ngẫu nhiên
+   ├── docker-compose.test.yml   # sniffer + tester (giai đoạn 3)
+   ├── scripts/
+   │   ├── gen_env.py            # sinh .env với secret ngẫu nhiên
+   │   └── compose_test.sh       # make compose-test
    ├── docs/
    ├── Makefile
    └── pyproject.toml

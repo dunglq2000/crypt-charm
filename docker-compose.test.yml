@@ -1,0 +1,81 @@
+# Phase 3: the compose stack under test, with every packet on its bridge captured.
+# Do not use directly: scripts/compose_test.sh (make compose-test) generates the
+# env file, the canary data set and runs the phases in order.
+#
+#   sniffer  tcpdump on the bridge "cctest0", started (and healthy) before any service
+#   tester   pytest from tests/compose, its own identity "tester" (no service grants it anything)
+
+networks:
+  default:
+    driver_opts:
+      com.docker.network.bridge.name: cctest0
+    ipam:
+      config:
+        - subnet: 172.29.231.0/24
+
+x-no-ports: &no-ports
+  ports: !reset []
+
+services:
+  sniffer:
+    image: crypt-charm-test:latest
+    network_mode: host            # the bridge lives in the Docker host's namespace
+    cap_add: [NET_RAW, NET_ADMIN]
+    user: root
+    mem_limit: 256m
+    memswap_limit: 256m
+    command: ["sh", "-c", "exec tcpdump -i cctest0 -U -s 0 -w /capture/stack.pcap tcp 2>/capture/tcpdump.log"]
+    volumes:
+      - ${COMPOSE_TEST_DIR:?}/capture:/capture
+    healthcheck:
+      test: ["CMD", "grep", "-q", "listening on", "/capture/tcpdump.log"]
+      interval: 1s
+      timeout: 2s
+      retries: 30
+
+  cert-auth:
+    depends_on:
+      sniffer:
+        condition: service_healthy
+    environment:
+      ENROLL_TOKENS: >-
+        attr-auth=${ENROLL_TOKEN_ATTR_AUTH:?},cloud=${ENROLL_TOKEN_CLOUD:?},log-node=${ENROLL_TOKEN_LOG_NODE:?},data-owner=${ENROLL_TOKEN_DATA_OWNER:?},data-user=${ENROLL_TOKEN_DATA_USER:?},tester=${ENROLL_TOKEN_TESTER:?}
+
+  data-owner:
+    <<: *no-ports
+    environment:
+      BANK_DIR: /canary-bank
+    volumes:
+      - ${COMPOSE_TEST_DIR:?}/bank:/canary-bank:ro
+
+  data-user:
+    <<: *no-ports
+
+  tester:
+    image: crypt-charm-test:latest
+    profiles: ["test"]
+    user: root
+    mem_limit: 1g
+    memswap_limit: 1g
+    networks:
+      default:
+        ipv4_address: 172.29.231.250
+    env_file: ${COMPOSE_TEST_DIR:?}/env
+    environment:
+      PYTHONPATH: /work/src:/work
+      PYTHONDONTWRITEBYTECODE: "1"
+      CRYPTCHARM_COMPOSE: "1"
+      TESTER_IP: 172.29.231.250
+      CA_FILE: /pki/ca.crt
+      DATA_DIR: /tmp/tester
+      ENROLL_TOKEN: ${ENROLL_TOKEN_TESTER:?}
+    working_dir: /work
+    entrypoint: ["python", "-m", "pytest", "-p", "no:cacheprovider", "-q", "-rs"]
+    volumes:
+      - .:/work:ro
+      - pki:/pki:ro
+      - cloud-data:/state/cloud:ro
+      - attr-auth-data:/state/attr-auth:ro
+      - log-node-data:/state/log-node:ro
+      - data-owner-data:/state/data-owner:ro
+      - ${COMPOSE_TEST_DIR:?}/capture:/capture:ro

@@ -7,8 +7,9 @@ kiểm thử mới chạy tự động hoàn toàn:
 
 .. code-block:: console
 
-   $ make test          # trong Docker
-   $ make test-local    # nếu máy có Charm
+   $ make test          # unit + tích hợp, trong Docker
+   $ make test-local    # như trên, nếu máy có Charm
+   $ make compose-test  # giai đoạn 3: docker compose thật + bắt gói tin
 
 Unit test (``tests/unit``)
 --------------------------
@@ -37,6 +38,12 @@ Unit test (``tests/unit``)
        chối; TCP thường không nhận được phản hồi; thiếu chứng chỉ client,
        chứng chỉ của CA khác, sai hostname đều bị từ chối; phân quyền theo
        peer; lỗi nội bộ không bị lộ; frame quá lớn bị từ chối.
+   * - ``test_capture.py``
+     - Bộ phân tích pcap của giai đoạn 3 trên pcap tổng hợp: nhận ra phiên
+       TLS 1.3 (kể cả HelloRetryRequest), báo vi phạm khi server chọn TLS 1.2,
+       trả lời bằng bản rõ hoặc gửi handshake không mã hóa sau ServerHello;
+       ráp lại đoạn TCP đảo thứ tự, trùng, chồng lấn; tìm secret bị cắt giữa
+       hai gói hoặc ở dạng base64/hex/UTF-16.
 
 Test tích hợp (``tests/integration``)
 -------------------------------------
@@ -65,11 +72,76 @@ hàng thu nhỏ.
    và xem bảng trên web data-user (hiện "không có quyền" cho dòng không được
    đọc); từ chối bảng ngoài whitelist; HTTPS thật chỉ chấp nhận TLS 1.3.
 
-Giai đoạn 3 (dự kiến)
----------------------
+Test trên ``docker compose`` và bắt gói tin (``tests/compose``)
+-----------------------------------------------------------------
 
-* Chạy bộ test tích hợp trên ``docker compose`` (cùng các bước, đổi hostname).
-* **Bắt gói tin**: một container ``tcpdump`` gắn vào mạng compose ghi lại lưu
-  lượng trong khi chạy các luồng, rồi test tìm trong ``.pcap`` các canary (tên
-  khách hàng, số CMND, ``-----BEGIN PRIVATE KEY``, ``"AK"``). Đồng thời kiểm
-  tra mọi luồng TCP trong pcap đều bắt đầu bằng TLS 1.3 handshake.
+``make compose-test`` (``scripts/compose_test.sh``) chạy hệ thống thật từ
+image Docker, dùng project compose riêng ``crypt-charm-test``, nên không đụng
+tới stack phát triển. ``docker-compose.test.yml`` thêm hai container:
+
+``sniffer``
+   ``tcpdump`` trên bridge ``cctest0`` của mạng compose (``network_mode:
+   host``). Mọi service chờ sniffer sẵn sàng rồi mới khởi động, nên file pcap
+   chứa mọi phiên TCP, kể cả enroll.
+
+``tester``
+   pytest với định danh riêng ``tester``: chứng chỉ hợp lệ nhưng không được
+   service nào cấp quyền. Container này gắn các volume ở chế độ chỉ đọc để
+   kiểm tra dữ liệu lưu trữ.
+
+Script tạo secret mới cho mỗi lần chạy, cùng một **canary**: chuỗi ngẫu nhiên
+được chèn làm dòng đầu của bảng ``Bank``. Sau đó script chạy ba bước:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 22 78
+
+   * - Bước
+     - Kiểm tra
+   * - ``test_live.py``
+     - Trên cả 7 cổng: TLS 1.3, chứng chỉ đúng tên service, TLS 1.2 bị từ
+       chối, probe bản rõ (chứa một marker) không được trả lời; các cổng
+       service đòi chứng chỉ client. ``tester`` bị từ chối ở mọi thao tác.
+       Owner mã hóa ``Bank``; ``admin`` và ``manager`` đọc được canary,
+       ``user`` không. Canary có trong CSDL nguồn nhưng không có trong
+       volume của cloud, attr-auth, log-node.
+   * - ``attr_auth revoke admin HEAD-DIRECTOR``
+     - Chạy trong container attr-auth bằng ``docker compose exec``.
+   * - ``test_after_revoke.py``
+     - ``admin`` mất quyền; ``manager`` vẫn đọc được; mọi dòng trên cloud
+       mang phiên bản mới; log ghi đúng peer; mã hóa lại sau thu hồi vẫn giữ
+       đúng quyền.
+   * - ``test_capture.py``
+     - Dừng stack rồi dừng sniffer, sau đó phân tích ``stack.pcap``
+       (``tests/compose/capture.py``, chỉ dùng thư viện chuẩn).
+
+Bộ phân tích ráp lại từng phiên TCP theo hai chiều, rồi đọc lớp record TLS để
+xếp phiên vào một trong bốn loại:
+
+``tls1.3``
+   ServerHello chọn ``0x0304`` (extension ``supported_versions``); sau đó hai
+   bên chỉ gửi record mã hóa (application data, alert, change_cipher_spec).
+``refused``
+   Server không gửi handshake: im lặng hoặc chỉ gửi alert. Đây là kết cục của
+   probe bản rõ và của ClientHello TLS 1.2.
+``empty``
+   Không có payload, ví dụ kết nối bị RST khi service chưa lắng nghe.
+``violation``
+   Mọi trường hợp khác.
+
+Điều kiện đạt:
+
+* Không có phiên ``violation``.
+* Cổng nào cũng có phiên TLS 1.3 mang dữ liệu.
+* Có phiên giữa các service với nhau, không chỉ từ ``tester``.
+* Mỗi cổng có đúng hai luồng chứa marker của probe, và cả hai đều
+  ``refused``. Đây là đối chứng dương: dữ liệu bản rõ gửi cố ý thì *thấy
+  được* trong pcap, nên nếu có rò rỉ thì cũng sẽ thấy.
+* Canary, mọi mật khẩu, secret key của web và token enroll đều không xuất
+  hiện trên đường truyền, ở cả dạng thô, UTF-16, hex và base64, trong từng
+  gói lẫn trong luồng đã ráp.
+
+Một lần chạy (khoảng 40 giây) có khoảng 2800 gói trong 169 phiên. Mỗi container
+bị giới hạn RAM (service 512 MiB, sniffer 256 MiB, tester 1 GiB); thực tế cả
+stack dùng khoảng 150 MiB. Kết quả nằm trong ``.compose-test/`` (``env``,
+``capture/stack.pcap``, ``logs.txt``, ``stats.txt``).

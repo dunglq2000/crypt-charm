@@ -65,6 +65,20 @@ Hệ thống (sửa ở giai đoạn 2)
      - Mọi secret nằm trong ``.env`` (gitignore); SQL tham số hóa, tên bảng
        theo whitelist.
 
+Hệ thống (tìm thấy ở giai đoạn 3)
+---------------------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Vấn đề
+     - Cách xử lý
+   * - log-node nhận sự kiện từ **mọi** chứng chỉ hợp lệ: một định danh không
+       phải service (ở đây là ``tester``) ghi được vào nhật ký kiểm toán
+     - ``log`` gọi ``require_peer`` với danh sách service ghi log; test hồi quy
+       trong ``test_stack.py`` và ``tests/compose/test_live.py``.
+
 Còn lại
 -------
 

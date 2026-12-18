@@ -13,7 +13,9 @@ thuyết, giao thức, bảo mật: `docs/` (Sphinx).
   thường, kể cả log; web cũng là HTTPS TLS 1.3. Mọi kết nối giữa service dùng
   `cryptcharm.net` (mTLS, CA của hệ thống, kiểm hostname = tên service). Mọi cổng
   hoặc thao tác mới phải được thêm vào test "every port" trong
-  `tests/integration/test_stack.py`. Không thêm phụ thuộc cần kết nối ra ngoài
+  `tests/integration/test_stack.py` và vào `SERVICE_PORTS` của `tests/compose`
+  (`conftest.py`, `test_capture.py`); `make compose-test` phải cho thấy mọi phiên
+  có dữ liệu là TLS 1.3. Không thêm phụ thuộc cần kết nối ra ngoài
   từ trình duyệt (ví dụ CDN).
 - **Mọi thao tác mật mã đi qua `src/cryptcharm`.** Không chép `MAABE` hay hàm
   serialize vào nơi khác. Thêm gì thì thêm kèm unit test.
@@ -54,6 +56,7 @@ make devstack      # cả hệ thống trong 1 process, không Docker; gõ "revo
 make env && make up    # docker compose; web https://localhost:5000 (data-owner), :5001 (data-user)
                        # macOS: cổng 5000 bị AirPlay chiếm → DATA_OWNER_HOST_PORT/DATA_USER_HOST_PORT trong .env
 docker compose exec attr-auth python -m cryptcharm.services.attr_auth revoke <user> <ATTR>
+make compose-test  # giai đoạn 3: compose thật + sniffer, ~40 s; KEEP=1 để giữ stack
 make docs          # sphinx-build -W, phải sạch
 ```
 
@@ -77,6 +80,16 @@ pytest`, đặt `DYLD_LIBRARY_PATH=<env>/lib`. `curl` của macOS (LibreSSL) kh�
 - `data/bank/`: `schema.sql` (SQLite) + `<Bảng>.csv` (`;`, BOM; `TransactionLog.csv` không có header).
 - `tests/unit`, `tests/integration` (devstack trên dữ liệu thu nhỏ). Một số test
   tái hiện lỗi của code cũ, đừng xóa.
+- `tests/compose`: chỉ chạy trong container `tester` (`CRYPTCHARM_COMPOSE=1`, nếu
+  không thì không được thu thập). `capture.py` (thư viện chuẩn) đọc pcap, ráp
+  TCP, xếp loại phiên `tls1.3`/`refused`/`empty`/`violation`; unit test ở
+  `tests/unit/test_capture.py`. `docker-compose.test.yml` thêm `sniffer`
+  (tcpdump trên bridge `cctest0`, `network_mode: host`, service chờ nó healthy) và
+  `tester` (định danh `tester` không có quyền gì, IP cố định 172.29.231.250).
+  `scripts/compose_test.sh`: project `crypt-charm-test`, secret + canary mới mỗi
+  lần, kết quả ở `.compose-test/` (gitignore).
+- Tài khoản web data-user: `admin` (HEAD-DIRECTOR, CENTRAL, PROV5) và `manager`
+  (CIO, PROV5) giải mã được; `user` (HEAD-DIRECTOR, CIO) thì không (thiếu vị trí).
 - `docker/Dockerfile`: các stage `charm-build` → `base` → `app` | `test`.
 - `docs/`: Sphinx rST tiếng Việt. Trích dẫn mới phải đối chiếu DOI trước khi thêm
   vào `refs.bib`.
@@ -91,19 +104,23 @@ pytest`, đặt `DYLD_LIBRARY_PATH=<env>/lib`. `curl` của macOS (LibreSSL) kh�
    mọi service; một image; SQLite; devstack; 111 test (unit + tích hợp + web).
    Xóa các thư mục service cũ, nên code bị comment trong đó cũng mất theo. Danh
    sách lỗi đã sửa: `docs/he-thong/bao-mat.rst`.
-3. **Giai đoạn 3** (chưa làm): chạy test tích hợp trên `docker compose`; container
-   tcpdump bắt gói tin rồi tìm canary bản rõ và xác nhận mọi luồng TCP là TLS 1.3.
+3. **Giai đoạn 3** (nhánh `restructure/phase3-compose-tests`): Docker build được
+   (PBC từ mã nguồn, giới hạn RAM); đổi tên thống nhất (bỏ `duser`, `aa`, `ca`,
+   `lognode`, `owner`, `tb*.csv`); tài khoản `manager`; `make compose-test`: 47 +
+   4 + 22 test trên compose thật, khoảng 2800 gói/169 phiên, 0 vi phạm, không lộ
+   canary hay secret. Lỗi tìm thấy: log-node nhận log từ mọi chứng chỉ (đã sửa).
+   Tổng test local: 129.
 
 Mỗi giai đoạn làm trên một nhánh riêng; người dùng review rồi mới sang giai đoạn
 sau. Khi xong một giai đoạn, cập nhật `docs/he-thong/*.rst` và file này.
 
 ## Lưu ý đã biết
 
-- Docker đã build và chạy được (2026-12-18): `make test` cho 111 passed trong
-  container (giới hạn 2 GiB). Compose chạy đủ 6 service, mỗi service giới hạn
-  `mem_limit: 512m`, tổng thực tế khoảng 150 MiB. Đã smoke test qua HTTPS TLS 1.3:
-  mã hóa, xem dưới quyền admin/manager/user, thu hồi. Giới hạn RAM của người dùng: tổng
-  không quá 8 GB.
+- Giới hạn RAM của người dùng: tổng không quá 8 GB. Mỗi service `mem_limit: 512m`,
+  sniffer 256m, tester 1g, `make test` 2g; thực tế cả stack khoảng 150 MiB.
+- Smoke test hay `make compose-test` có thu hồi thuộc tính: trước khi giao stack
+  dev cho người dùng thì `docker compose down -v`, nếu không `admin` sẽ không giải
+  mã được (người dùng đã gặp).
 - Debian bookworm không có `libpbc`, nên Dockerfile build PBC 0.5.14 từ
   crypto.stanford.edu (kiểm SHA-256). Charm lấy từ nhánh mặc định trừ khi đặt
   `CHARM_REF`.

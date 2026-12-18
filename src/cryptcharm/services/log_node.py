@@ -1,7 +1,9 @@
 """log-node: append-only audit log over mTLS (7400), TLS 1.3.
 
-``log`` (any authenticated peer): ``{event, fields}`` is stored as one JSON line
-together with the *verified* peer name -- a node cannot log as another node.
+``log`` (peers in :data:`WRITERS`): ``{event, fields}`` is stored as one JSON
+line together with the *verified* peer name -- a node cannot log as another
+node, and an identity that is not a service (any other certificate the CA may
+issue) cannot write at all.
 """
 
 from __future__ import annotations
@@ -16,6 +18,10 @@ from . import common
 from .common import Settings
 
 
+# Services that send audit events (common.EventLog).
+WRITERS = ("cert-auth", "attr-auth", "cloud", "data-owner", "data-user")
+
+
 class LogNode:
     def __init__(self, path: Path):
         self.path = Path(path)
@@ -23,6 +29,7 @@ class LogNode:
         self.lock = threading.Lock()
 
     def h_log(self, req: net.Request):
+        net.require_peer(req, *WRITERS)
         event = req.params.get("event")
         fields = req.params.get("fields", {})
         if not isinstance(event, str) or not isinstance(fields, dict):

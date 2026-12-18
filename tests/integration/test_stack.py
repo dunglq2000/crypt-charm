@@ -138,6 +138,13 @@ def test_peer_authorization(stack, caller, target, op, params):
         _client(stack, caller, target).call(op, **params)
 
 
+def test_log_node_refuses_non_service_peers(stack):
+    """Found by the compose test: any enrolled identity could write audit events."""
+    with pytest.raises(net.Forbidden):
+        stack.log_node.h_log(net.Request("log", {"event": "forged", "fields": {}}, "tester"))
+    assert "forged" not in (stack.root / "log-node" / "events.jsonl").read_text()
+
+
 def test_public_authority_has_no_secrets(stack):
     pub = _client(stack, "data-owner", "attr-auth").call("public_authority")
     text = json.dumps(pub)
