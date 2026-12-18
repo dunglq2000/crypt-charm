@@ -1,0 +1,71 @@
+% Mô hình hệ thống: các node, vùng tin cậy và đường đi của dữ liệu.
+\documentclass[tikz]{standalone}
+\usepackage{sodo}
+\begin{document}
+\begin{tikzpicture}[diagram]
+
+% ------------------------------------------------------------ nodes
+\node[svc, minimum width=3.5cm] (owner) at (4.8, 6.5)
+  {{\normalsize\bfseries data-owner}\\[1pt] AES-128-GCM từng ô\\ CP-ABE cho khóa dòng $k$};
+\node[db, minimum width=2.7cm] (src) at (4.8, 9.0) {\bfseries bank.sqlite3\\ CSDL nguồn (bản rõ)};
+\node[svc, minimum width=3.5cm] (ca) at (4.8, 3.25)
+  {{\normalsize\bfseries cert-auth}\\[1pt] CA X.509, $\mathrm{GPP}$\\ đăng ký người dùng};
+\node[svc, minimum width=3.5cm] (user) at (4.8, 0)
+  {{\normalsize\bfseries data-user}\\[1pt] giữ khóa của từng người\\ đồng bộ $\mathrm{UK}_s$, giải mã};
+\node[svc, minimum width=3.3cm, minimum height=1.9cm] (aa) at (10.3, 3.25)
+  {{\normalsize\bfseries attr-auth}\\[1pt] registry thuộc tính\\ $\mathrm{SK}$, $\mathrm{VK}$, phiên bản\\
+   \textit{revoke}: lệnh tại chỗ};
+\node[svc, minimum width=3.3cm, minimum height=1.1cm] (log) at (10.3, -2.15)
+  {{\normalsize\bfseries log-node}\\[1pt] sự kiện + peer đã xác thực};
+\node[db, minimum width=3.1cm, minimum height=2.9cm] (cloud) at (15.6, 3.25)
+  {{\normalsize\bfseries cloud}\\[2pt] cloud.sqlite3\\ \textbf{chỉ bản mã}\\[2pt] \op{ctupdate}\\ khi nhận $\mathrm{UK}_c$};
+\node[actor] (b1) at (-1.4, 6.5) {Trình duyệt\\ nhân viên data-owner};
+\node[actor] (b2) at (-1.4, 0) {Trình duyệt\\ nhân viên ngân hàng};
+
+% ------------------------------------------------------------ zones
+\begin{pgfonlayer}{zones}
+  \node[zone=trustline, fill=trust, fit=(src)(owner)(user)(ca)(aa)(log), inner ysep=14pt] (bank) {};
+  \node[zone=untrustline, fill=untrust, fit=(cloud), inner ysep=34pt, inner xsep=8pt, xshift=6pt, minimum width=3.9cm] (cz) {};
+\end{pgfonlayer}
+\node[anchor=north west, font=\sffamily\scriptsize\bfseries, text=trustline!80!black]
+  at ($(bank.north west)+(4pt,-3pt)$) {Hạ tầng tin cậy của ngân hàng};
+\node[anchor=north, rotate=-90, font=\sffamily\scriptsize\bfseries, text=untrustline, align=center]
+  at ($(cz.east)+(-2pt,0)$) {Nhà cung cấp cloud (trung thực nhưng tò mò)};
+
+% ------------------------------------------------------------ data path
+\draw[pflow] (src) -- node[lbl, right=3pt] {đọc cục bộ, không qua mạng} (owner);
+\draw[pflow, {Stealth[length=2.4mm]}-{Stealth[length=2.4mm]}] (b1) -- node[lbl, above=2pt]
+  {\step{1} HTTPS 5000\\ bản rõ} (owner);
+
+\draw[cflow] ([yshift=4mm]owner.east) -| node[lbl, pos=0.3, above=2pt]
+  {\step{3} 7200 \op{put\_table}: ô AES-GCM, CP-ABE($k$), \op{versions}} (cloud.north);
+\draw[kflow] (aa.north) |- node[lbl, pos=0.3, right=3pt, align=left]
+  {\step{2} 7100 \op{public\_authority}\\ PK, phiên bản (không SK, VK)} ([yshift=-3mm]owner.east);
+
+\draw[kflow] (ca) -- node[lbl, right=3pt, align=left] {\step{4} 7001 \op{register\_user}\\ khóa toàn cục} (user);
+\draw[kflow] (ca) -- node[lbl, above=2pt] {\step{4} 7100\\ \op{add\_user}} (aa);
+\draw[kflow] (aa.south) |- node[lbl, pos=0.3, right=3pt, align=left]
+  {\step{5} 7100 \op{issue\_keys},\\ \op{get\_updates}: USK, $\mathrm{UK}_s$} ([yshift=3mm]user.east);
+\draw[cflow] (cloud.south) |- node[lbl, pos=0.7, below=2pt]
+  {\step{6} 7200 \op{get\_table}: bản mã, theo trang} ([yshift=-3mm]user.east);
+\draw[pflow] (user) -- node[lbl, above=2pt] {\step{7} HTTPS 5001\\ dòng đủ quyền} (b2);
+
+\draw[kflow] (aa) -- node[lbl, above=2pt] {\step{R} 7200\\ \op{apply\_ct\_update}} node[lbl, below=2pt]
+  {$\mathrm{UK}_c$, from→to} (cloud);
+\node[font=\sffamily\scriptsize, text=ctrl, align=left, anchor=west] at ($(log.east)+(0.25,0)$)
+  {← sự kiện qua 7400 từ mọi service:\\ \phantom{← }không chứa dữ liệu bảng};
+
+% ------------------------------------------------------------ legend
+\begin{scope}[shift={(-2.75, -3.75)}]
+  \draw[pflow] (0, 0) -- ++(0.9, 0) node[right, text=ink] {bản rõ};
+  \draw[cflow] (2.6, 0) -- ++(0.9, 0) node[right, text=ink] {bản mã};
+  \draw[kflow] (5.2, 0) -- ++(0.9, 0) node[right, text=ink] {khóa, tham số mật mã};
+  \node[anchor=west, font=\sffamily\scriptsize] at (9.6, 0)
+    {\step{1}–\step{3} mã hóa, tải lên \quad \step{4}–\step{7} đọc \quad \step{R} thu hồi};
+  \node[anchor=north west, align=left, text width=19.6cm, font=\sffamily\scriptsize] at (-0.05, -0.35)
+    {Mỗi mũi tên là một phiên \textbf{TLS 1.3} và chỉ chiều của dữ liệu (không phải chiều gọi).
+     Giữa các service là mTLS: chứng chỉ do cert-auth cấp, kiểm tra tên service; mỗi service lấy
+     chứng chỉ ở cổng enroll 7000 bằng token trong \op{.env}. Hai giao diện web là HTTPS TLS 1.3.};
+\end{scope}
+\end{tikzpicture}
+\end{document}

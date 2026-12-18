@@ -58,7 +58,7 @@ Cây thư mục
    ├── scripts/
    │   ├── gen_env.py            # sinh .env với secret ngẫu nhiên
    │   └── compose_test.sh       # make compose-test
-   ├── docs/
+   ├── docs/                     # Sphinx; hinh/: sơ đồ TikZ → SVG (make diagrams)
    ├── Makefile
    └── pyproject.toml
 

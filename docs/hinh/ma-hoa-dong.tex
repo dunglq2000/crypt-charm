@@ -1,0 +1,62 @@
+% Mã hóa lai một dòng (cryptcharm.hybrid.encrypt_row) và thứ được gửi lên cloud.
+\documentclass[tikz]{standalone}
+\usepackage{sodo}
+\begin{document}
+\begin{tikzpicture}[diagram,
+  cell/.style={draw=#1, fill=white, line width=0.7pt, minimum width=1.05cm, minimum height=0.62cm,
+    inner sep=2pt, font=\sffamily\footnotesize},
+  box/.style={svc, minimum width=3.3cm, minimum height=1.15cm},
+  field/.style={draw=cipher, fill=white, line width=0.7pt, rounded corners=2pt, align=left,
+    text width=5.1cm, inner sep=4pt, minimum height=1.0cm}]
+
+% ------------------------------------------------------------ input row
+\node[anchor=west, font=\sffamily\footnotesize\bfseries] at (-0.55, 5.35) {Một dòng của bảng $T$ (bản rõ)};
+\node[cell=plain] (v0) at (0, 4.6) {$m_0$};
+\node[cell=plain, right=0pt of v0] (v1) {$m_1$};
+\node[cell=plain, right=0pt of v1] (vd) {$\cdots$};
+\node[cell=plain, right=0pt of vd] (vn) {$m_{n-1}$};
+\node[draw=keyc, circle, line width=0.8pt, fill=white, inner sep=2pt, minimum size=0.95cm] (k) at (1.6, 1.0)
+  {\normalsize $k$};
+\node[font=\sffamily\scriptsize, anchor=north, align=center] at ($(k.south)+(0,-0.05)$)
+  {khóa nội dung ngẫu nhiên\\ trong $\mathbb{G}_T$, mới cho mỗi dòng};
+
+% ------------------------------------------------------------ operations
+\node[box] (aes) at (7.0, 4.6) {\bfseries AES-128-GCM từng ô\\ \scriptsize nonce 12 byte ngẫu nhiên, AAD = \op{"T|j"}};
+\node[box] (kdf) at (7.0, 2.8) {\bfseries KDF\\ \scriptsize SHA-256(\op{"cryptcharm/row-key/v1\textbackslash 0"} ‖ ser($k$))[:16]};
+\node[box] (abe) at (7.0, 1.0) {\bfseries CP-ABE Encrypt\\ \scriptsize DAC-MACS, chính sách của bảng};
+\node[actor, draw=keyc, minimum height=0.9cm] (aa) at (7.0, -0.9)
+  {attr-auth: \op{public\_authority}\\ \scriptsize phiên bản hiện tại, không SK, VK};
+
+% ------------------------------------------------------------ output
+\node[field] (fc) at (14.0, 4.6) {\op{cells}: \op{[b64(}nonce ‖ ct ‖ tag\op{), …]}\\ một phần tử cho mỗi cột};
+\node[field, draw=keyc] (fv) at (14.0, -0.9) {\op{versions}: \op{\{"CENTRAL": 0, …\}}\\ phiên bản từng thuộc tính};
+\node[field] (fk) at (14.0, 1.0) {\op{key}: JSON của $\mathrm{CT}_k$\\ phần duy nhất cloud sửa khi thu hồi};
+\node[font=\sffamily\scriptsize, align=left, text width=5.1cm, text=ctrl] (meta) at (14.0, 2.8)
+  {Ở mức bảng, cloud còn lưu tên cột và chính sách (không mã hóa).};
+\begin{pgfonlayer}{zones}
+  \node[zone=cipher, fill=cipher!5, fit=(fc)(fv)(fk)(meta), inner sep=7pt, inner ysep=16pt, yshift=6pt] (row) {};
+\end{pgfonlayer}
+\node[anchor=north west, font=\sffamily\scriptsize\bfseries, text=cipher] at ($(row.north west)+(4pt,-3pt)$)
+  {\op{EncryptedRow} (gửi lên cloud)};
+\node[actor, draw=cipher] (cloud) at (14.0, -3.15) {cloud\\ \op{put\_table}, 7200};
+
+% ------------------------------------------------------------ flows
+\draw[pflow] (vn.east) -- node[lbl, above=2pt] {$m_j$} (aes.west);
+\draw[kflow] (k) |- node[lbl, pos=0.75, above=2pt] {$k$} (kdf.west);
+\draw[kflow] (k) -- node[lbl, above=2pt] {$k$} (abe.west);
+\draw[kflow] (kdf) -- node[lbl, right=2pt] {$K_{\mathrm{AES}}$ (128 bit)} (aes);
+\draw[cflow] (aes) -- node[lbl, above=2pt] {$c_j$} (fc.west);
+\draw[cflow] (abe) -- node[lbl, above=2pt] {$\mathrm{CT}_k$} (fk.west);
+\draw[kflow] (aa) -- node[lbl, right=2pt] {PK} (abe);
+\draw[kflow] (aa.east) -- node[lbl, above=2pt] {phiên bản} (fv.west);
+\draw[cflow] (row.south) -- (cloud.north);
+
+% ------------------------------------------------------------ notes
+\node[anchor=north west, text width=12.8cm, align=left, font=\sffamily\scriptsize] at (-0.55, -2.25)
+  {\textbf{Giải mã} (data-user): USK, GK của người có đủ thuộc tính $\to k \to K_{\mathrm{AES}} \to m_j$. Người không đủ
+   thuộc tính không lấy được $k$. AAD sai (ô bị chuyển sang cột hay bảng khác) làm AES-GCM báo lỗi.\\[3pt]
+   Chính sách mặc định: \op{(HEAD-DIRECTOR or CIO) and (CENTRAL or PROV5)}.\\[3pt]
+   \textbf{Thu hồi}: cloud áp $\mathrm{UK}_c$ lên \op{key} của những dòng có \op{versions[a]} = $n$,
+   rồi đặt thành $n+1$. Các ô AES giữ nguyên.};
+\end{tikzpicture}
+\end{document}

@@ -16,38 +16,33 @@ bằng ``make devstack`` (xem :doc:`cau-truc-ma-nguon`).
 
 .. _fig-architecture:
 
-.. graphviz::
-   :caption: Các node và luồng dữ liệu. Mọi mũi tên là một phiên TLS 1.3 (mTLS trừ khi ghi chú khác).
+.. figure:: ../hinh/mo-hinh.svg
+   :alt: Mô hình hệ thống crypt-charm: các node, vùng tin cậy và đường đi của dữ liệu
+   :width: 100%
    :align: center
 
-   digraph arch {
-     rankdir=LR;
-     node [shape=box, style="rounded,filled", fillcolor="#f5f5f5", fontname="Helvetica"];
-     edge [fontname="Helvetica", fontsize=10];
+   Mô hình hệ thống. Màu của mũi tên cho biết thứ đi trên phiên đó: bản rõ,
+   bản mã, hay khóa và tham số mật mã. Bản rõ chỉ có trong vùng tin cậy và trên
+   HTTPS tới trình duyệt; cloud chỉ nhận bản mã và :math:`\UK_c`.
 
-     subgraph cluster_bank {
-       label="Hạ tầng tin cậy của ngân hàng"; style=dashed; color="#888888";
-       ca    [label="cert-auth\n(CA)"];
-       aa    [label="attr-auth\n(AA)"];
-       owner [label="data-owner\n+ SQLite nguồn"];
-       user  [label="data-user\n(cổng người dùng)"];
-       log   [label="log-node"];
-     }
-     cloud   [label="cloud\nSQLite (chỉ bản mã)", shape=cylinder, fillcolor="#fde2e2"];
-     browser [label="Trình duyệt", shape=ellipse, fillcolor="#e2ecfd"];
+Đường đi của dữ liệu theo :numref:`fig-architecture`:
 
-     {aa cloud log owner user} -> ca [label="7000 enroll\n(server-auth)", style=dotted];
-     user  -> ca    [label="7001 register_user"];
-     ca    -> aa    [label="7100 add_user"];
-     owner -> aa    [label="7100 public_authority"];
-     user  -> aa    [label="7100 issue_keys,\nget_updates"];
-     aa    -> cloud [label="7200 apply_ct_update"];
-     owner -> cloud [label="7200 put_table"];
-     user  -> cloud [label="7200 get_table"];
-     {ca aa owner user cloud} -> log [label="7400 log"];
-     browser -> owner [label="HTTPS 5000"];
-     browser -> user  [label="HTTPS 5001"];
-   }
+#. Nhân viên chọn bảng trên web data-owner (HTTPS 5000).
+#. data-owner lấy khóa công khai **hiện tại** của AA (``public_authority``):
+   PK và bảng phiên bản, không có SK hay VK.
+#. data-owner đọc bảng từ SQLite nguồn, mã hóa từng dòng
+   (:numref:`fig-row-encryption`) rồi gửi lên cloud bằng ``put_table``.
+#. Lần đầu một người dùng đăng nhập, data-user gọi ``register_user`` ở
+   cert-auth; CA sinh khóa toàn cục và chuyển bản ghi người dùng cho AA
+   (``add_user``).
+#. data-user lấy USK cho các thuộc tính mà registry gán cho người đó
+   (``issue_keys``), và mỗi lần truy cập thì đồng bộ :math:`\UK_s`
+   (``get_updates``).
+#. data-user đọc bản mã từ cloud (``get_table``, theo trang) và giải mã.
+#. Trình duyệt chỉ nhận các dòng mà người dùng đủ thuộc tính để đọc.
+
+Khi thu hồi (R), AA gửi :math:`\UK_c` tới cloud; chi tiết ở
+:numref:`fig-revocation`.
 
 Vai trò của từng node
 ---------------------

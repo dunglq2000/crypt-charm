@@ -42,7 +42,19 @@ Hàm :py:func:`cryptcharm.hybrid.encrypt_row` xử lý một dòng
    \mathrm{AAD} = \texttt{"T|j"})`.
 4. Bọc khóa: :math:`\CT_k = \mathsf{MAABE.encrypt}(\GPP, \mathbb{A}, k, \PK_{AA})`.
 
-Đám mây lưu ``(base64(c_0), ..., base64(c_{n-1}), json(CT_k))``.
+Đám mây lưu ``(base64(c_0), ..., base64(c_{n-1}), json(CT_k))`` cùng bảng
+phiên bản ``versions`` của các thuộc tính trong chính sách
+(:numref:`fig-row-encryption`).
+
+.. _fig-row-encryption:
+
+.. figure:: ../hinh/ma-hoa-dong.svg
+   :alt: Mã hóa lai một dòng: AES-GCM cho từng ô, CP-ABE cho khóa nội dung
+   :width: 100%
+   :align: center
+
+   Mã hóa lai một dòng (:py:func:`cryptcharm.hybrid.encrypt_row`) và
+   ``EncryptedRow`` gửi lên cloud.
 
 .. admonition:: Tại sao cần KDF và AAD
    :class: tip
@@ -67,5 +79,6 @@ Giải mã và thu hồi
 * ``DecryptionError``: khóa sai, chẳng hạn người dùng đã bị thu hồi nên
   :math:`k` sai và thẻ GCM không khớp, hoặc dữ liệu bị sửa.
 
-Khi thu hồi, đám mây chỉ cần gọi :py:func:`~cryptcharm.hybrid.update_row_key`
-trên cột khóa của mỗi dòng; các ô AES không đổi.
+Khi thu hồi, đám mây gọi :py:func:`~cryptcharm.hybrid.apply_cloud_update` trên
+cột khóa của mỗi dòng. Hàm này chỉ cập nhật dòng đang ở phiên bản ``from`` của
+:math:`\UK_c`; các ô AES không đổi.

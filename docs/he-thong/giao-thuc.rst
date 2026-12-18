@@ -102,7 +102,18 @@ Thu hồi và phiên bản
 --------------------
 
 AA giữ một bộ đếm phiên bản cho từng thuộc tính. Mỗi dòng trên cloud ghi lại
-phiên bản của mọi thuộc tính trong chính sách của nó. Khi chạy
+phiên bản của mọi thuộc tính trong chính sách của nó.
+
+.. _fig-revocation:
+
+.. figure:: ../hinh/thu-hoi.svg
+   :alt: Trình tự thu hồi thuộc tính CENTRAL của bob
+   :width: 100%
+   :align: center
+
+   Trình tự thu hồi ``revoke bob CENTRAL``.
+
+Khi chạy
 ``docker compose exec attr-auth python -m cryptcharm.services.attr_auth revoke bob CENTRAL``:
 
 #. AA bỏ ``CENTRAL`` khỏi registry của ``bob`` rồi chạy

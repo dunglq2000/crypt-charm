@@ -1,0 +1,60 @@
+% Shared style for the crypt-charm diagrams (LuaLaTeX + TikZ; make diagrams).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{sodo}[2026/12/18 crypt-charm diagram style]
+
+\RequirePackage{fontspec}
+\RequirePackage{unicode-math}
+\setmainfont{FiraSans}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-SemiBold,
+  ItalicFont=*-Italic, BoldItalicFont=*-SemiBoldItalic]
+\setsansfont{FiraSans}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-SemiBold,
+  ItalicFont=*-Italic, BoldItalicFont=*-SemiBoldItalic]
+\setmonofont{FiraMono}[Extension=.otf, UprightFont=*-Regular, BoldFont=*-Bold, Scale=0.92]
+\setmathfont{FiraMath-Regular.otf}
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta, backgrounds, calc, fit, positioning, shapes.geometric, shapes.misc}
+
+% Content of a flow (same colours in every diagram)
+\definecolor{plain}{HTML}{C0392B}   % bản rõ
+\definecolor{cipher}{HTML}{1F5FAD}  % bản mã
+\definecolor{keyc}{HTML}{C77700}    % khóa, tham số mật mã
+\definecolor{ctrl}{HTML}{6B7280}    % điều khiển, sự kiện
+\definecolor{trust}{HTML}{E8F5E9}   % vùng tin cậy
+\definecolor{trustline}{HTML}{4C9A52}
+\definecolor{untrust}{HTML}{FDECEA} % vùng không tin cậy
+\definecolor{untrustline}{HTML}{C0392B}
+\definecolor{nodefill}{HTML}{FFFFFF}
+\definecolor{ink}{HTML}{1F2933}
+
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+\pgfdeclarelayer{zones}
+\pgfsetlayers{background,zones,main}
+
+\newcommand{\op}[1]{\texttt{#1}}
+\newcommand{\step}[1]{\tikz[baseline=(s.base)]\node[circle, fill=ink, text=white, inner sep=0pt,
+  outer sep=0pt, minimum size=1.2em, font=\sffamily\scriptsize\bfseries](s){#1};}
+
+\tikzset{
+  % Outer picture only (\step is a nested tikz picture): white background for dark themes.
+  diagram/.style={font=\sffamily\footnotesize, color=ink, line join=round,
+    background rectangle/.style={fill=white}, show background rectangle, inner frame sep=6pt},
+  svc/.style={draw=ink, fill=nodefill, rounded corners=3pt, line width=0.7pt, align=center,
+    inner sep=5pt, minimum width=3.2cm, minimum height=1.4cm},
+  actor/.style={draw=ink, fill=nodefill, rounded rectangle, line width=0.6pt, align=center,
+    inner sep=4pt, minimum height=1cm},
+  db/.style={draw=ink, fill=nodefill, cylinder, shape border rotate=90, aspect=0.22,
+    line width=0.6pt, align=center, inner sep=3pt, minimum width=2.2cm, minimum height=1.25cm},
+  zone/.style={draw=#1, rounded corners=6pt, dashed, line width=0.8pt, inner sep=9pt},
+  flow/.style={-{Stealth[length=2.4mm]}, line width=1.15pt, draw=#1},
+  flow/.default=ink,
+  pflow/.style={flow=plain},
+  cflow/.style={flow=cipher},
+  kflow/.style={flow=keyc},
+  gflow/.style={flow=ctrl, line width=0.8pt, dashed},
+  lbl/.style={font=\sffamily\scriptsize, align=center, fill=white, fill opacity=0.92,
+    text opacity=1, inner sep=1.5pt, rounded corners=1pt},
+  title/.style={font=\sffamily\small\bfseries},
+}
+\endinput

@@ -57,6 +57,7 @@ make env && make up    # docker compose; web https://localhost:5000 (data-owner)
                        # macOS: cổng 5000 bị AirPlay chiếm → DATA_OWNER_HOST_PORT/DATA_USER_HOST_PORT trong .env
 docker compose exec attr-auth python -m cryptcharm.services.attr_auth revoke <user> <ATTR>
 make compose-test  # giai đoạn 3: compose thật + sniffer, ~40 s; KEEP=1 để giữ stack
+make diagrams      # docs/hinh/*.tex → *.svg (LuaLaTeX + dvisvgm)
 make docs          # sphinx-build -W, phải sạch
 ```
 
@@ -129,6 +130,14 @@ sau. Khi xong một giai đoạn, cập nhật `docs/he-thong/*.rst` và file n�
 - Mật khẩu Azure MySQL cũ đã nằm trong lịch sử git và cần được đổi trên Azure.
 
 ## Quy định về tài liệu
+
+Sơ đồ vẽ bằng TikZ trong `docs/hinh/*.tex`, dùng style chung `docs/hinh/sodo.sty`
+(font Fira, màu theo nội dung: đỏ là bản rõ, xanh là bản mã, cam là khóa; nền
+trắng để đọc được ở dark mode). `make diagrams` xuất ra SVG (chữ thành path) và
+SVG được commit, nên `make docs` không cần LaTeX. Nhúng bằng `.. figure::` có
+`:name:`/nhãn để `:numref:`. Sửa kiến trúc hay giao thức thì sửa sơ đồ theo:
+`mo-hinh` (node, cổng, đường đi dữ liệu), `ma-hoa-dong` (`EncryptedRow`),
+`thu-hoi` (trình tự thu hồi).
 
 Phần chứng minh được đặt trong
 

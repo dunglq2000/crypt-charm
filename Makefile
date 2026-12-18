@@ -2,7 +2,7 @@ IMAGE ?= crypt-charm
 TEST_IMAGE ?= crypt-charm-test
 PY ?= python
 
-.PHONY: image test-image test compose-test test-local env up down devstack docs clean
+.PHONY: image test-image test compose-test diagrams test-local env up down devstack docs clean
 
 image:           ## Build the service image
 	docker build -f docker/Dockerfile --target app -t $(IMAGE) .
@@ -12,6 +12,9 @@ test-image:
 
 test: test-image ## Run all tests inside Docker
 	docker run --rm --memory 2g --memory-swap 2g -v "$(CURDIR)":/work -e PYTHONPATH=/work/src $(TEST_IMAGE) python -m pytest -q
+
+diagrams:        ## TikZ docs/hinh/*.tex -> SVG (needs LuaLaTeX + dvisvgm)
+	scripts/build_diagrams.sh
 
 compose-test:    ## Phase 3: tests against docker compose + packet capture check
 	scripts/compose_test.sh

@@ -1,0 +1,61 @@
+% Trình tự thu hồi thuộc tính: revoke bob CENTRAL.
+\documentclass[tikz]{standalone}
+\usepackage{sodo}
+\begin{document}
+\begin{tikzpicture}[diagram,
+  head/.style={svc, minimum width=2.9cm, minimum height=0.95cm},
+  life/.style={draw=ctrl, line width=0.6pt, dash pattern=on 3pt off 2pt},
+  act/.style={draw=ink, fill=white, line width=0.6pt, rounded corners=2pt, align=left,
+    font=\sffamily\scriptsize, inner sep=4pt},
+  call/.style={-{Stealth[length=2.2mm]}, line width=0.8pt, draw=ctrl},
+  msg/.style={font=\sffamily\scriptsize, align=center, above=1pt, fill=white, inner sep=1.2pt}]
+
+\def\bottom{-13.4}
+\foreach \x/\n/\t in {0/adm/{Quản trị\\ \scriptsize shell trên host AA}, 4.1/aa/attr-auth, 8.2/cl/cloud,
+                      12.3/du/data-user, 16.4/do/data-owner} {
+  \node[head] (\n) at (\x, 0) {\bfseries \t};
+  \draw[life] (\n.south) -- (\x, \bottom);
+}
+
+% 1. lệnh quản trị
+\draw[call] (0, -1.25) -- node[msg] {\step{1} \op{revoke bob CENTRAL}\\ (\op{docker compose exec}, không qua mạng)} (4.1, -1.25);
+\node[act, anchor=north west] at (4.25, -1.6)
+  {bỏ \op{CENTRAL} khỏi registry của bob\\
+   $\mathrm{VK}$: phiên bản $n \to n+1$, \textbf{lưu PK mới ngay}\\
+   $\mathrm{UK}_s$ cho mọi người còn giữ \op{CENTRAL}\\
+   xếp $\mathrm{UK}_c$ (\op{from} $n$, \op{to} $n+1$) vào hàng đợi};
+
+% 2. cập nhật bản mã trên cloud
+\draw[kflow] (4.1, -4.0) -- node[msg] {\step{2} 7200 \op{apply\_ct\_update}\\ $\mathrm{UK}_c$, \op{from} $n$ → \op{to} $n+1$} (8.2, -4.0);
+\node[act, anchor=north west] at (8.35, -4.3)
+  {\op{ctupdate} các dòng có \op{versions["CENTRAL"]} $= n$\\
+   rồi đặt $n+1$; lũy đẳng, không đụng dòng mới};
+\draw[call, dashed] (8.2, -5.55) -- node[msg] {số dòng đã cập nhật} (4.1, -5.55);
+\node[act, anchor=north east, text=ctrl, draw=ctrl] at (3.95, -5.8)
+  {cloud không phản hồi:\\ giữ hàng đợi, thử lại mỗi 10 s};
+
+% 3. người dùng đồng bộ khóa
+\draw[call] (12.3, -6.9) -- node[msg] {\step{3} 7100 \op{get\_updates}(người dùng, phiên bản đang giữ)} (4.1, -6.9);
+\draw[kflow] (4.1, -7.7) -- node[msg] {người còn quyền: chuỗi $\mathrm{UK}_s$\quad bob: \op{revoked = [CENTRAL]}} (12.3, -7.7);
+\node[act, anchor=north east] at (12.15, -8.0)
+  {\op{skupdate} khóa của người còn quyền\\ bob bị bỏ $\mathrm{AK}_{\texttt{CENTRAL}}$};
+\draw[cflow] (8.2, -9.45) -- node[msg] {\step{4} 7200 \op{get\_table}: bản mã đã cập nhật} (12.3, -9.45);
+\node[act, anchor=north west] at (12.45, -9.75)
+  {bob: dòng cần \op{CENTRAL} báo\\ “không có quyền”; người khác\\ vẫn đọc được};
+
+% 4. mã hóa sau thu hồi
+\draw[call] (16.4, -11.3) -- node[msg, pos=0.72] {\step{5} 7100 \op{public\_authority}} (4.1, -11.3);
+\draw[kflow] (4.1, -12.05) -- node[msg, pos=0.72] {PK phiên bản $n+1$} (16.4, -12.05);
+\node[act, anchor=north east] at (16.25, -12.3)
+  {bảng mã hóa sau đó ghi \op{versions["CENTRAL"]} $= n+1$};
+
+% ------------------------------------------------------------ legend
+\begin{scope}[shift={(-1.45, -14.3)}]
+  \draw[call] (0, 0) -- ++(0.9, 0) node[right, text=ink] {lời gọi, phản hồi};
+  \draw[kflow] (3.6, 0) -- ++(0.9, 0) node[right, text=ink] {khóa};
+  \draw[cflow] (5.7, 0) -- ++(0.9, 0) node[right, text=ink] {bản mã};
+  \node[anchor=west, font=\sffamily\scriptsize] at (8.1, 0)
+    {Mọi thông điệp qua mạng là mTLS, TLS 1.3. Thời gian đi từ trên xuống.};
+\end{scope}
+\end{tikzpicture}
+\end{document}
