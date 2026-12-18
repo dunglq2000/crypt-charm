@@ -1,0 +1,5 @@
+/* Bảng rộng cuộn ngang thay vì tràn khung. */
+table.docutils { display: block; overflow-x: auto; }
+
+/* Nhãn trạng thái trong bảng tiến độ. */
+.sd-badge { font-size: 0.8em; }

@@ -1,0 +1,6 @@
+sphinx>=7
+furo
+sphinx-design
+sphinx-togglebutton
+sphinx-proof
+sphinxcontrib-bibtex
