@@ -1,7 +1,8 @@
-# Shared base image for every crypt-charm service and for the test runner.
-# Builds PBC (from Debian) + Charm once; services start FROM this image.
+# One image for every crypt-charm service (docker-compose picks the module to
+# run) and for the test runner. PBC comes from Debian, Charm is built once.
 #
-#   docker build -f docker/base.Dockerfile -t crypt-charm-base .
+#   docker build -f docker/Dockerfile -t crypt-charm .              # services
+#   docker build -f docker/Dockerfile --target test -t crypt-charm-test .
 #
 ARG PYTHON_IMAGE=python:3.11-slim-bookworm
 
@@ -29,11 +30,20 @@ COPY --from=charm-build /usr/local/lib /usr/local/lib
 RUN pip install --no-cache-dir pyparsing
 COPY pyproject.toml /opt/cryptcharm/pyproject.toml
 COPY src /opt/cryptcharm/src
-RUN pip install --no-cache-dir /opt/cryptcharm \
- && python3 -c "import cryptcharm.abe, cryptcharm.hybrid, cryptcharm.pki"
+RUN pip install --no-cache-dir "/opt/cryptcharm[services]" \
+ && python3 -c "import cryptcharm.services.devstack"
 
-# Test runner: base + pytest, sources mounted at /work.
+# Test runner: sources mounted at /work.
 FROM base AS test
 RUN pip install --no-cache-dir "pytest>=7"
 WORKDIR /work
 CMD ["python", "-m", "pytest", "-q"]
+
+# Services: unprivileged user, state in /data, CA trust anchor in /pki.
+FROM base AS app
+COPY data/bank /app/data/bank
+RUN useradd --system --uid 10001 --home-dir /data cryptcharm \
+ && mkdir -p /data /pki \
+ && chown cryptcharm /data /pki
+USER cryptcharm
+WORKDIR /data
