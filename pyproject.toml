@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cryptcharm"
+version = "0.1.0"
+description = "Shared crypto library for crypt-charm: multi-authority CP-ABE (DAC-MACS), AES-GCM, PKI"
+requires-python = ">=3.8"
+# Charm itself (charm-crypto-framework) needs libgmp + libpbc and is installed
+# by docker/base.Dockerfile, so it is not listed here.
+dependencies = [
+    "cryptography>=41",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+addopts = "-ra"
+filterwarnings = [
+    # Charm warns that SS512 is ~80-bit; the scheme needs a symmetric pairing (see docs).
+    "ignore:Curve 'SS512' provides only:DeprecationWarning",
+]
