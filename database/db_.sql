@@ -35,8 +35,7 @@ CREATE TABLE Branch (
   BRANCHNAME varchar(100) NOT NULL,
   ADDRESS varchar(100) NOT NULL,
   BANKID varchar(10) NOT NULL,
-  PRIMARY KEY (BRANCHID),
- -- FOREIGN KEY (BANKID) REFERENCES `Bank` (`BANKID`)
+  PRIMARY KEY (BRANCHID)
 );
 
 ALTER TABLE Branch ADD CONSTRAINT FK_Bra_Ba FOREIGN KEY (BANKID) REFERENCES Bank (BANKID);
@@ -51,15 +50,12 @@ CREATE TABLE Account (
   DVT varchar(5) NOT NULL,
   CUSID varchar(10) NOT NULL,
   BRANCHID varchar(10) NOT NULL,
-  PRIMARY KEY (ACCID),
+  PRIMARY KEY (ACCID)
   
- -- FOREIGN KEY (`CUSID`) REFERENCES `Customer` (`CUSID`),
- -- FOREIGN KEY (`BRANCHID`) REFERENCES `Branch` (`BRANCHID`)
 );
 
 ALTER TABLE Account ADD CONSTRAINT FK_Acc_Cus FOREIGN KEY (CUSID) REFERENCES Customer(CUSID) ;
 ALTER TABLE Account ADD CONSTRAINT FK_Acc_Bank FOREIGN KEY (BRANCHID) REFERENCES Branch (BRANCHID);
-
 
 DROP TABLE  if exists Card;
 CREATE TABLE Card (
@@ -70,10 +66,7 @@ CREATE TABLE Card (
   CUSID varchar(10) NOT NULL,
   ACCID varchar(10) NOT NULL,
   BRANCHID varchar(10) NOT NULL,
-  PRIMARY KEY (CARDID),
-  --FOREIGN KEY (CUSID) REFERENCES `Customer` (`CUSID`),
-  --FOREIGN KEY (`ACCID`) REFERENCES `Account` (`ACCID`),
-  --FOREIGN KEY (`BRANCHID`) REFERENCES `Branch` (`BRANCHID`)
+  PRIMARY KEY (CARDID)
 );
 
 ALTER TABLE Card ADD CONSTRAINT FK_Card_Cus FOREIGN KEY (CUSID) REFERENCES Customer (CUSID);
@@ -92,19 +85,9 @@ CREATE TABLE TransactionLog(
     DATE_TRANS date	 NOT NULL,
     TIME_TRANS time NOT NULL,
     DVT varchar(5) NOT NULL,
-	PRIMARY KEY (TRANSID),
-	--foreign key  (`CARDID`) references Card(`CARDID`),
-    --foreign key  (`RECV_ACC`) references Account(`ACCID`),
-    --foreign key(`RECV_BANK`) references Bank (`BANKID`)    
+	PRIMARY KEY (TRANSID)
     
 );
 ALTER TABLE TransactionLog ADD CONSTRAINT FK_Trans_Card_Card FOREIGN KEY (CARDID) REFERENCES Card(CARDID);
 ALTER TABLE TransactionLog ADD CONSTRAINT FK_Trans_Card_Acc FOREIGN KEY (RECV_ACC) REFERENCES Account (ACCID);
 ALTER TABLE TransactionLog ADD CONSTRAINT FK_Trans_Bank FOREIGN KEY (RECV_BANK) REFERENCES Bank (BANKID);
-
---select * from Bank;
---select * from Customer;
---select * from Branch;
---select * from Account;
---select * from Card;
---select * from TransactionLog;
