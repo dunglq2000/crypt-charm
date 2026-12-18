@@ -5,3 +5,4 @@ __pycache__/
 docs/_build/
 .env
 .devstack/
+.vscode/

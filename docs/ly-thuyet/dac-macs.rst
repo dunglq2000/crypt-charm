@@ -150,7 +150,8 @@ Giải mã
    cùng phiên bản với bản mã, thì :prf:ref:`alg-decrypt` trả về đúng
    :math:`k`.
 
-.. prf:proof::
+.. admonition:: Chứng minh
+   :class: danger, dropdown
 
    Theo tính song tuyến tính,
 
@@ -182,7 +183,8 @@ Giải mã
    Hai người dùng :math:`A, B` không thể gộp :math:`AK_x` của nhau để giải
    một bản mã mà riêng mỗi người không giải được.
 
-.. prf:proof::
+.. admonition:: Chứng minh
+   :class: danger, dropdown
 
    Lập luận trực giác, không phải chứng minh hình thức. Trong
    :math:`T_i`, các số hạng ngẫu nhiên chỉ triệt tiêu khi :math:`AK_x` được
@@ -242,7 +244,8 @@ khóa phiên bản mới :math:`v'_x \ne v_x`, rồi phân phát hai loại khó
    Sau :prf:ref:`alg-update`, người dùng còn quyền giải mã được bản mã đã cập
    nhật, còn người dùng bị thu hồi (giữ :math:`AK_x` cũ) thì không.
 
-.. prf:proof::
+.. admonition:: Chứng minh
+   :class: danger, dropdown
 
    Với :math:`h = \Hash(x)`:
 

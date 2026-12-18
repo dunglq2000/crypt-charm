@@ -38,6 +38,7 @@ make test          # mọi test trong Docker
 make test-local    # PYTHONPATH=src pytest (cần Charm local)
 make devstack      # cả hệ thống trong 1 process, không Docker; gõ "revoke <user> <ATTR>"
 make env && make up    # docker compose; web https://localhost:5000 (owner), :5001 (duser)
+                       # macOS: cổng 5000 bị AirPlay chiếm → OWNER_HOST_PORT/DUSER_HOST_PORT trong .env
 docker compose exec attr-auth python -m cryptcharm.services.aa revoke <user> <ATTR>
 make docs          # sphinx-build -W, phải sạch
 ```
@@ -84,7 +85,25 @@ sau. Khi xong một giai đoạn, cập nhật `docs/he-thong/*.rst` và file n�
 
 ## Lưu ý đã biết
 
-- `docker/Dockerfile` và `docker-compose.yml` **chưa được build thử** (Docker daemon
-  trên máy dev đang tắt); mọi kiểm chứng tới nay chạy qua devstack.
+- Docker đã build và chạy được (2026-12-18): `make test` cho 111 passed trong
+  container (giới hạn 2 GiB). Compose chạy đủ 6 service, mỗi service giới hạn
+  `mem_limit: 512m`, tổng thực tế khoảng 150 MiB. Đã smoke test qua HTTPS TLS 1.3:
+  mã hóa, xem dưới quyền admin/user, thu hồi. Giới hạn RAM của người dùng: tổng
+  không quá 8 GB.
+- Debian bookworm không có `libpbc`, nên Dockerfile build PBC 0.5.14 từ
+  crypto.stanford.edu (kiểm SHA-256). Charm lấy từ nhánh mặc định trừ khi đặt
+  `CHARM_REF`.
+- Cổng web chỉ bind `127.0.0.1`.
 - Curve `SS512` (~80 bit) là pairing đối xứng mà DAC-MACS cần.
 - Mật khẩu Azure MySQL cũ đã nằm trong lịch sử git và cần được đổi trên Azure.
+
+## Quy định về tài liệu
+
+Phần chứng minh được đặt trong
+
+```rst
+.. admonition:: Chứng minh
+   :class: danger, dropdown
+
+   Ở đây có chứng minh.
+```

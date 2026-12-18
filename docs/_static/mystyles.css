@@ -1,5 +1,23 @@
-/* Bảng rộng cuộn ngang thay vì tràn khung. */
-table.docutils { display: block; overflow-x: auto; }
+p {
+    text-align: justify;
+    hyphens: auto;
+}
 
-/* Nhãn trạng thái trong bảng tiến độ. */
-.sd-badge { font-size: 0.8em; }
+figcaption p {
+    text-align: center;
+    hyphens: none;
+}
+
+.centered-table th p {
+    text-align: center !important;
+}
+
+.centered-table td p {
+    text-align: center !important;
+}
+
+body {
+    --font-size: 12pt;
+    --admonition-font-size: var(--font-size);
+    --admonition-title-font-size: var(--font-size);
+}
