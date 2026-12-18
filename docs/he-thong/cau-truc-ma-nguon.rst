@@ -102,6 +102,29 @@ Chạy
       nằm trong ``.env``. Trên macOS, AirPlay Receiver chiếm cổng 5000: đặt
       ``DATA_OWNER_HOST_PORT``/``DATA_USER_HOST_PORT`` trong ``.env`` (ví dụ 5050/5051).
 
+      Tài khoản web của data-user (thuộc tính lấy từ ``config/attributes.json``),
+      với chính sách mặc định ``(HEAD-DIRECTOR or CIO) and (CENTRAL or PROV5)``:
+
+      .. list-table::
+         :header-rows: 1
+
+         * - Tài khoản
+           - Thuộc tính
+           - Giải mã được
+           - Mật khẩu (``.env``)
+         * - ``admin``
+           - ``HEAD-DIRECTOR``, ``CENTRAL``, ``PROV5``
+           - có
+           - ``DATA_USER_PASSWORD_ADMIN``
+         * - ``manager``
+           - ``CIO``, ``PROV5``
+           - có
+           - ``DATA_USER_PASSWORD_MANAGER``
+         * - ``user``
+           - ``HEAD-DIRECTOR``, ``CIO``
+           - không (thiếu thuộc tính vị trí)
+           - ``DATA_USER_PASSWORD_USER``
+
       Mỗi container bị giới hạn 512 MiB RAM (``mem_limit``); khi chạy, cả sáu
       service dùng khoảng 150 MiB. PBC 0.5.14 được build từ mã nguồn (kiểm
       SHA-256) vì Debian bookworm không có gói ``libpbc``.

@@ -102,7 +102,7 @@ sau. Khi xong một giai đoạn, cập nhật `docs/he-thong/*.rst` và file n�
 - Docker đã build và chạy được (2026-12-18): `make test` cho 111 passed trong
   container (giới hạn 2 GiB). Compose chạy đủ 6 service, mỗi service giới hạn
   `mem_limit: 512m`, tổng thực tế khoảng 150 MiB. Đã smoke test qua HTTPS TLS 1.3:
-  mã hóa, xem dưới quyền admin/user, thu hồi. Giới hạn RAM của người dùng: tổng
+  mã hóa, xem dưới quyền admin/manager/user, thu hồi. Giới hạn RAM của người dùng: tổng
   không quá 8 GB.
 - Debian bookworm không có `libpbc`, nên Dockerfile build PBC 0.5.14 từ
   crypto.stanford.edu (kiểm SHA-256). Charm lấy từ nhánh mặc định trừ khi đặt

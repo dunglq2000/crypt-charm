@@ -9,5 +9,6 @@ names = [
 ]
 for n in names:
     print(f"{n}={secrets.token_urlsafe(32)}")
-for n in ["DATA_OWNER_PASSWORD", "DATA_USER_PASSWORD_ADMIN", "DATA_USER_PASSWORD_USER"]:
+for n in ["DATA_OWNER_PASSWORD", "DATA_USER_PASSWORD_ADMIN", "DATA_USER_PASSWORD_MANAGER",
+          "DATA_USER_PASSWORD_USER"]:
     print(f"{n}={secrets.token_urlsafe(12)}")

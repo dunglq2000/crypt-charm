@@ -7,6 +7,7 @@
   ],
   "users": {
     "admin": ["HEAD-DIRECTOR", "CENTRAL", "PROV5"],
+    "manager": ["CIO", "PROV5"],
     "user": ["HEAD-DIRECTOR", "CIO"]
   }
 }

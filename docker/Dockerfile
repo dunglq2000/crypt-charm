@@ -45,8 +45,12 @@ COPY src /opt/cryptcharm/src
 RUN pip install --no-cache-dir "/opt/cryptcharm[services]" \
  && python3 -c "import cryptcharm.services.devstack"
 
-# Test runner: sources mounted at /work.
+# Test runner: sources mounted at /work. tcpdump is for the compose capture
+# test (docker-compose.test.yml), which runs it in a separate sniffer container.
 FROM base AS test
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends tcpdump \
+ && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-cache-dir "pytest>=7"
 WORKDIR /work
 CMD ["python", "-m", "pytest", "-q"]

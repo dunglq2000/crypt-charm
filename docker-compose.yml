@@ -95,7 +95,7 @@ services:
       ENROLL_TOKEN: ${ENROLL_TOKEN_DATA_USER:?}
       SERVICE_DNS: localhost
       WEB_SECRET_KEY: ${DATA_USER_SECRET_KEY:?}
-      WEB_PASSWORDS: admin=${DATA_USER_PASSWORD_ADMIN:?},user=${DATA_USER_PASSWORD_USER:?}
+      WEB_PASSWORDS: admin=${DATA_USER_PASSWORD_ADMIN:?},manager=${DATA_USER_PASSWORD_MANAGER:?},user=${DATA_USER_PASSWORD_USER:?}
     volumes:
       - data-user-data:/data
       - pki:/pki:ro

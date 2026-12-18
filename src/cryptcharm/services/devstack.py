@@ -24,6 +24,8 @@ from . import attr_auth, cert_auth, cloud, common, data_owner, data_user, log_no
 from .common import Endpoint, Settings
 
 REPO = Path(__file__).resolve().parents[3]
+# data-user web accounts; their attributes come from config/attributes.json.
+WEB_USERS = ("admin", "manager", "user")
 SERVICES = ["cert-auth", "attr-auth", "cloud", "log-node", "data-owner", "data-user"]
 
 
@@ -116,10 +118,9 @@ def main() -> None:
 
     stack = start_stack(args.root, fresh=args.fresh)
     pw_file = args.root / "web-passwords.json"
-    if pw_file.exists():
-        passwords = json.loads(pw_file.read_text())
-    else:
-        passwords = {u: secrets.token_urlsafe(9) for u in ("admin", "user")}
+    passwords = json.loads(pw_file.read_text()) if pw_file.exists() else {}
+    if any(u not in passwords for u in WEB_USERS):
+        passwords = {u: passwords.get(u) or secrets.token_urlsafe(9) for u in WEB_USERS}
         common.write_private(pw_file, json.dumps(passwords).encode())
 
     apps = [
@@ -136,7 +137,7 @@ def main() -> None:
     print(f"""
 crypt-charm devstack ({args.root}) -- mọi kết nối dùng TLS 1.3
   data owner: https://localhost:{args.data_owner_port}   (admin / {passwords['admin']})
-  data user : https://localhost:{args.data_user_port}   (admin / {passwords['admin']}, user / {passwords['user']})
+  data user : https://localhost:{args.data_user_port}   ({', '.join(f'{u} / {passwords[u]}' for u in WEB_USERS)})
   CA để trình duyệt tin cậy: {stack.ca_file}
 Lệnh: revoke <username> <ATTRIBUTE>  |  quit
 """, flush=True)
