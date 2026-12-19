@@ -123,6 +123,10 @@ docs/             tài liệu Sphinx và sơ đồ TikZ
 
 ## Giấy phép
 
-Dự án phát hành theo [giấy phép MIT](LICENSE), trừ
-[`src/cryptcharm/abe/maabe.py`](src/cryptcharm/abe/maabe.py): file này sửa từ bản cài đặt
-của Charm nên giữ giấy phép [LGPL-3.0-or-later](LICENSES/LGPL-3.0.txt) của Charm.
+Copyright (c) 2023-2026 Lê Quốc Dũng.
+
+Dự án phát hành theo [GNU LGPL phiên bản 3](LICENSE) hoặc mới hơn
+(`LGPL-3.0-or-later`), cùng giấy phép với Charm. LGPL bổ sung cho
+[GNU GPL phiên bản 3](LICENSES/GPL-3.0.txt), nên repo kèm cả hai văn bản. File
+[`src/cryptcharm/abe/maabe.py`](src/cryptcharm/abe/maabe.py) được sửa từ bản cài đặt
+của Charm.
