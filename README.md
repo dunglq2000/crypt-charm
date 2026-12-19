@@ -123,7 +123,7 @@ docs/             tài liệu Sphinx và sơ đồ TikZ
 
 ## Giấy phép
 
-Copyright (c) 2023-2026 Lê Quốc Dũng.
+Copyright (c) 2023-2026 Lê Quốc Dũng, Huỳnh Nguyễn Uyển Nhi.
 
 Dự án phát hành theo [GNU LGPL phiên bản 3](LICENSE) hoặc mới hơn
 (`LGPL-3.0-or-later`), cùng giấy phép với Charm. LGPL bổ sung cho

@@ -2,7 +2,7 @@
 #
 # Modified from charm/schemes/abenc/abenc_maabe_yj14.py (artjomb, 07/2014) of the
 # Charm framework, https://github.com/JHUISI/charm; changed for crypt-charm in
-# 2023-2026 by Lê Quốc Dũng. Same license as Charm: see LICENSE and
+# 2023-2026 by Huỳnh Nguyễn Uyển Nhi. Same license as Charm: see LICENSE and
 # LICENSES/GPL-3.0.txt.
 """Multi-authority CP-ABE with attribute revocation (DAC-MACS).
 

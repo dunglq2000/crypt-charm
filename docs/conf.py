@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0, os.path.abspath("../src"))
 
 project = "crypt-charm"
-copyright = "2023-2026, Lê Quốc Dũng"
+copyright = "2023-2026, Lê Quốc Dũng, Huỳnh Nguyễn Uyển Nhi"
 author = "Lê Quốc Dũng"
 version = "0.1"
 release = "0.1.0"
