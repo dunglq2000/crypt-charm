@@ -120,3 +120,9 @@ docs/             tài liệu Sphinx và sơ đồ TikZ
 - Cơ chế thu hồi của DAC-MACS đã được chỉ ra là có điểm yếu. Ngoài ra, người đã lưu khóa
   của một dòng từ trước vẫn đọc được dòng đó sau khi bị thu hồi.
 - Giao diện web chạy bằng server phát triển của Flask.
+
+## Giấy phép
+
+Dự án phát hành theo [giấy phép MIT](LICENSE), trừ
+[`src/cryptcharm/abe/maabe.py`](src/cryptcharm/abe/maabe.py): file này sửa từ bản cài đặt
+của Charm nên giữ giấy phép [LGPL-3.0-or-later](LICENSES/LGPL-3.0.txt) của Charm.

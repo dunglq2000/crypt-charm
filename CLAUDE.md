@@ -126,6 +126,8 @@ sau. Khi xong một giai đoạn, cập nhật `docs/he-thong/*.rst` và file n�
   crypto.stanford.edu (kiểm SHA-256). Charm lấy từ nhánh mặc định trừ khi đặt
   `CHARM_REF`.
 - Cổng web chỉ bind `127.0.0.1`.
+- Giấy phép: MIT (`LICENSE`), riêng `abe/maabe.py` là LGPL-3.0-or-later vì sửa từ
+  Charm; giữ header của file đó và `LICENSES/`.
 - Curve `SS512` (~80 bit) là pairing đối xứng mà DAC-MACS cần.
 - Mật khẩu Azure MySQL cũ còn trong lịch sử git, nhưng server đó không còn tồn tại
   (người dùng xác nhận), nên không cần xử lý.
